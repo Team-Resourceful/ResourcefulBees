@@ -84,7 +84,6 @@ public class ResourcefulBee extends CustomBeeEntity {
     private int explosiveCooldown = 0;
 
     private final CourierDeliveryController courierDelivery = new CourierDeliveryController();
-    private @Nullable BlockPos courierControllerPos;
     private @Nullable BlockPos colonyControllerPos;
     private @Nullable UUID colonyId;
     private int courierReturnGraceTicks;
@@ -203,7 +202,6 @@ public class ResourcefulBee extends CustomBeeEntity {
             this.goalSelector.addGoal(6, new FollowParentGoal(this, 1.25D));
         }
         if (getMutationData().hasMutation(level())) {
-            //this.goalSelector.addGoal(5, new BeeFakeFlowerGoal(this));
             this.goalSelector.addGoal(8, new BeeMutateGoal(this));
         }
     }
@@ -308,10 +306,6 @@ public class ResourcefulBee extends CustomBeeEntity {
     public int getNumberOfMutations() {
         return this.numberOfMutations;
     }
-
-//    public boolean isFakeFlowerValid() {
-//        return this.fakeFlower.hasData() && WorldUtils.checkBlock(this.level(), this.fakeFlower.get(), state -> state.is(com.teamresourceful.resourcefulbees.common.registries.minecraft.ModBlocks.FAKE_FLOWER.get()));
-//    }
 
     public boolean isFlowerValid(@NotNull BlockPos pos) {
         if (getCoreData().hasEntityFlower()) {
@@ -479,23 +473,15 @@ public class ResourcefulBee extends CustomBeeEntity {
         this.numberOfMutations = input.getIntOr(DataConstants.MUTATION_COUNT, 0);
         this.sculkSpreader.load(input);
         courierDelivery.clearAssignment();
-        courierControllerPos = null;
 
         var savedAssignment = input.read("CourierAssignment", CourierAssignment.CODEC);
-        var savedControllerPos = input.read("CourierControllerPos", BlockPos.CODEC);
+        savedAssignment.ifPresent(courierDelivery::assign);
 
-        if (savedAssignment.isPresent() && savedControllerPos.isPresent()) {
-            courierDelivery.assign(savedAssignment.get());
-            courierControllerPos = savedControllerPos.get();
-        }
         courierCargo.set(0, ItemResource.EMPTY, 0);
         input.readChild("CourierCargo", courierCargo);
         courierFluidCargo.set(0, FluidResource.EMPTY, 0);
         input.readChild("CourierFluidCargo", courierFluidCargo);
-        try (Transaction transaction = Transaction.openRoot()) {
-            courierEnergyCargo.extract(courierEnergyCargo.getAmountAsInt(), transaction);
-            transaction.commit();
-        }
+        courierEnergyCargo.set(0);
         input.readChild("CourierEnergyCargo", courierEnergyCargo);
         CourierState savedState;
 
@@ -519,22 +505,13 @@ public class ResourcefulBee extends CustomBeeEntity {
         this.sculkSpreader.save(output);
         CourierAssignment assignment = courierDelivery.getAssignment();
 
-        if (assignment != null && courierControllerPos != null) {
+        if (assignment != null) {
             output.store("CourierAssignment", CourierAssignment.CODEC, assignment);
-            output.store("CourierControllerPos", BlockPos.CODEC, courierControllerPos);
         }
         output.putChild("CourierCargo", courierCargo);
         output.putChild("CourierFluidCargo", courierFluidCargo);
         output.putChild("CourierEnergyCargo", courierEnergyCargo);
         output.putString("CourierState", courierDelivery.getState().name());
-    }
-
-    public void dropOffMutations() {
-        this.numberOfMutations = getMutationData().count();
-//        if (isFakeFlowerValid()) {
-//            level().getBlockEntity(fakeFlower.get(), ModBlockEntityTypes.FAKE_FLOWER_ENTITY.get())
-//                .ifPresent(entity -> entity.createPollen(this));
-//        }
     }
 
     public class GoToHiveGoal extends BeeGoToHiveGoal {
@@ -635,15 +612,12 @@ public class ResourcefulBee extends CustomBeeEntity {
             return false;
         }
 
-        courierControllerPos = controllerPos.immutable();
-
         if (hasCourierCargo(route.resourceType())) {
             courierDelivery.resumeDeliveryWithCargo();
         }
 
         if (!controller.trackCourierAssignment(getUUID(), route.id())) {
             courierDelivery.clearAssignment();
-            courierControllerPos = null;
             return false;
         }
 
@@ -651,11 +625,11 @@ public class ResourcefulBee extends CustomBeeEntity {
     }
 
     public @Nullable CourierRoute getAssignedCourierRoute() {
-        if (!(level() instanceof ServerLevel serverLevel) || courierControllerPos == null || !serverLevel.hasChunkAt(courierControllerPos)) {
+        if (!(level() instanceof ServerLevel serverLevel) || colonyControllerPos == null || !serverLevel.hasChunkAt(colonyControllerPos)) {
             return null;
         }
 
-        if (!(serverLevel.getBlockEntity(courierControllerPos) instanceof ColonyControllerBlockEntity controller)) {
+        if (!(serverLevel.getBlockEntity(colonyControllerPos) instanceof ColonyControllerBlockEntity controller)) {
             return null;
         }
 
@@ -688,21 +662,21 @@ public class ResourcefulBee extends CustomBeeEntity {
 
         // An unloaded controller is temporarily unavailable,
         // not proof that the assignment is invalid.
-        if (courierControllerPos == null) {
+        if (colonyControllerPos == null) {
             return true;
         }
 
-        if (!serverLevel.hasChunkAt(courierControllerPos)) {
+        if (!serverLevel.hasChunkAt(colonyControllerPos)) {
             return false;
         }
 
-        if (!(serverLevel.getBlockEntity(courierControllerPos) instanceof ColonyControllerBlockEntity controller)) {
+        if (!(serverLevel.getBlockEntity(colonyControllerPos) instanceof ColonyControllerBlockEntity controller)) {
             return true;
         }
 
         CourierAssignment assignment = courierDelivery.getAssignment();
 
-        if (assignment == null || !controller.getColonyId().equals(assignment.colonyId()) || !belongsToColony(assignment.colonyId()) || !courierControllerPos.equals(colonyControllerPos) || !controller.isCourierRegistered(getUUID())) {
+        if (assignment == null || !controller.getColonyId().equals(assignment.colonyId()) || !belongsToColony(assignment.colonyId()) || !controller.isCourierRegistered(getUUID())) {
             return true;
         }
 
@@ -718,12 +692,11 @@ public class ResourcefulBee extends CustomBeeEntity {
         }
 
         CourierAssignment assignment = courierDelivery.getAssignment();
-        BlockPos controllerPos = courierControllerPos;
 
         if (assignment != null
-                && controllerPos != null
-                && serverLevel.hasChunkAt(controllerPos)
-                && serverLevel.getBlockEntity(controllerPos)
+                && colonyControllerPos != null
+                && serverLevel.hasChunkAt(colonyControllerPos)
+                && serverLevel.getBlockEntity(colonyControllerPos)
                 instanceof ColonyControllerBlockEntity controller
                 && controller.getColonyId().equals(assignment.colonyId())) {
 
@@ -731,7 +704,6 @@ public class ResourcefulBee extends CustomBeeEntity {
         }
 
         courierDelivery.clearAssignment();
-        courierControllerPos = null;
     }
 
 
@@ -746,15 +718,15 @@ public class ResourcefulBee extends CustomBeeEntity {
 
         CourierAssignment assignment = courierDelivery.getAssignment();
 
-        if (assignment == null || courierControllerPos == null) {
+        if (assignment == null || colonyControllerPos == null) {
             return false;
         }
 
-        if (!serverLevel.hasChunkAt(courierControllerPos)) {
+        if (!serverLevel.hasChunkAt(colonyControllerPos)) {
             return false;
         }
 
-        if (!(serverLevel.getBlockEntity(courierControllerPos)
+        if (!(serverLevel.getBlockEntity(colonyControllerPos)
                 instanceof ColonyControllerBlockEntity controller)) {
             return false;
         }
@@ -771,16 +743,12 @@ public class ResourcefulBee extends CustomBeeEntity {
             return false;
         }
 
-        if (controller.shouldReleaseCourierAssignment(
-                getUUID(),
-                assignment.routeId()
-        )) {
+        if (controller.shouldReleaseCourierAssignment(getUUID(), assignment.routeId())) {
             if (!controller.untrackCourierAssignment(getUUID())) {
                 return false;
             }
 
             courierDelivery.clearAssignment();
-            courierControllerPos = null;
             getNavigation().stop();
 
             return true;
@@ -1028,12 +996,12 @@ public class ResourcefulBee extends CustomBeeEntity {
         CourierAssignment assignment = courierDelivery.getAssignment();
 
         if (assignment == null
-                || courierControllerPos == null
-                || !serverLevel.hasChunkAt(courierControllerPos)) {
+                || colonyControllerPos == null
+                || !serverLevel.hasChunkAt(colonyControllerPos)) {
             return;
         }
 
-        if (!(serverLevel.getBlockEntity(courierControllerPos)
+        if (!(serverLevel.getBlockEntity(colonyControllerPos)
                 instanceof ColonyControllerBlockEntity controller)) {
             return;
         }
