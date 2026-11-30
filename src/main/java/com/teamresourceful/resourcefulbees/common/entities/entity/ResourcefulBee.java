@@ -14,7 +14,6 @@ import com.teamresourceful.resourcefulbees.common.entities.ai.AuraHandler;
 import com.teamresourceful.resourcefulbees.common.entities.goals.*;
 import com.teamresourceful.resourcefulbees.common.entities.pathfinding.BeePathNavigation;
 import com.teamresourceful.resourcefulbees.common.lib.constants.DataConstants;
-import com.teamresourceful.resourcefulbees.common.lib.constants.ModConstants;
 import com.teamresourceful.resourcefulbees.common.lib.constants.TraitConstants;
 import com.teamresourceful.resourcefulbees.common.lib.util.ModUtils;
 import com.teamresourceful.resourcefulbees.common.lib.util.WorldUtils;
@@ -475,8 +474,6 @@ public class ResourcefulBee extends CustomBeeEntity {
     @Override
     public void readAdditionalSaveData(@NonNull ValueInput input) {
         super.readAdditionalSaveData(input);
-        ModConstants.LOGGER.debug(beeType.toShortString());
-        ModConstants.LOGGER.debug(getStringUUID());
         colonyId = input.read("ColonyId", UUIDUtil.CODEC).orElse(null);
         colonyControllerPos = input.read("ColonyControllerPos", BlockPos.CODEC).orElse(null);
         this.numberOfMutations = input.getIntOr(DataConstants.MUTATION_COUNT, 0);
