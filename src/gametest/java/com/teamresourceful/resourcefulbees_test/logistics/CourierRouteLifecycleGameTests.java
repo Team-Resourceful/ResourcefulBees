@@ -2,9 +2,11 @@ package com.teamresourceful.resourcefulbees_test.logistics;
 
 import com.teamresourceful.resourcefulbees.common.blockentities.ColonyControllerBlockEntity;
 import com.teamresourceful.resourcefulbees.common.entities.entity.ResourcefulBee;
-import com.teamresourceful.resourcefulbees.common.logistics.*;
-import com.teamresourceful.resourcefulbees.common.logistics.courier.CourierAssignment;
-import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModBlocks;
+import com.teamresourceful.resourcefulbees.common.logistics.CourierEndpoint;
+import com.teamresourceful.resourcefulbees.common.logistics.CourierResourceType;
+import com.teamresourceful.resourcefulbees.common.logistics.CourierRoute;
+import com.teamresourceful.resourcefulbees.common.logistics.CourierRouteExecutionMode;
+import com.teamresourceful.resourcefulbees_test.util.CourierTestFixtures;
 import com.teamresourceful.resourcefulbees_test.util.TestUtilities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,47 +19,46 @@ public final class CourierRouteLifecycleGameTests {
 
     private static final BlockPos CONTROLLER = new BlockPos(2, 2, 2);
     private static final BlockPos BEE = new BlockPos(3, 3, 3);
+    private static final BlockPos ROUTE_SOURCE = new BlockPos(4, 2, 4);
+    private static final BlockPos ROUTE_DESTINATION = new BlockPos(6, 2, 6);
 
     private CourierRouteLifecycleGameTests() {
     }
 
     private record Fixture(ColonyControllerBlockEntity controller, ResourcefulBee bee) {
+
     }
 
-    private static Fixture fixture(GameTestHelper h) {
-        h.setBlock(CONTROLLER, ModBlocks.COLONY_CONTROLLER.get());
+    private static Fixture fixture(GameTestHelper helper) {
+        ColonyControllerBlockEntity controller = TestUtilities.createController(helper, CONTROLLER);
 
-        ColonyControllerBlockEntity controller = h.getBlockEntity(CONTROLLER, ColonyControllerBlockEntity.class);
+        ResourcefulBee bee = CourierTestFixtures.spawnCourier(helper, BEE);
 
-        ResourcefulBee bee = TestUtilities.createSpawnedTestBee(h);
-
-        BlockPos pos = h.absolutePos(BEE);
-
-        bee.setPos(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
         bee.setNoAi(true);
 
-        h.assertTrue(bee.getCourierAbility() != null, "Test bee requires CourierAbility");
+        helper.assertTrue(bee.getCourierAbility() != null, "Test bee requires CourierAbility");
 
-        h.assertTrue(controller.registerCourier(bee), "Could not register courier");
+        CourierTestFixtures.registerCourier(helper, controller, bee);
 
         return new Fixture(controller, bee);
     }
 
-    private static CourierRoute route(GameTestHelper h, CourierResourceType type) {
-        return new CourierRoute(UUID.randomUUID(), type, new CourierEndpoint(h.absolutePos(new BlockPos(4, 2, 4)), Direction.UP), new CourierEndpoint(h.absolutePos(new BlockPos(6, 2, 6)), Direction.UP), true, 10, CourierRouteExecutionMode.COURIER, CourierFilter.NONE);
+    private static CourierRoute route(GameTestHelper helper, CourierResourceType type) {
+        return CourierTestFixtures.createRoute(helper, UUID.randomUUID(), ROUTE_SOURCE, ROUTE_DESTINATION, type, CourierRouteExecutionMode.COURIER, 10);
     }
 
-    private static CourierRoute addRoute(GameTestHelper h, Fixture f, CourierResourceType type) {
-        CourierRoute route = route(h, type);
+    private static CourierRoute addRoute(GameTestHelper helper, Fixture fixture, CourierResourceType type) {
+        CourierRoute route = route(helper, type);
 
-        h.assertTrue(f.controller().addRoute(route), "Could not add test route");
+        CourierTestFixtures.addRoute(helper, fixture.controller(), route);
 
         return route;
     }
 
-    private static void assign(GameTestHelper h, Fixture f, CourierRoute route) {
-        h.assertTrue(f.bee().assignCourierRoute(new CourierAssignment(f.controller().getColonyId(), route.id()), f.controller().getBlockPos()), "Could not assign courier route");
+    private static void assign(GameTestHelper helper, Fixture fixture, CourierRoute route) {
+        CourierTestFixtures.assignCourier(helper, fixture.controller(), CONTROLLER, fixture.bee(), route);
     }
+
 
     private static int fillEnergy(GameTestHelper h, ResourcefulBee bee) {
         int amount = Math.min(400, bee.getCourierAbility().energyTransferLimit());
@@ -116,92 +117,67 @@ public final class CourierRouteLifecycleGameTests {
         h.succeed();
     }
 
+
     public static void disableClearsAssignment(GameTestHelper h) {
-//        Fixture f = fixture(h);
-//
-//        CourierRoute route =
-//                addRoute(h, f, CourierResourceType.ITEM);
-//
-//        assign(h, f, route);
-//
-//        h.assertTrue(
-//                f.controller().setRouteEnabled(route.id(), false),
-//                "Could not disable route"
-//        );
-//
-//        h.assertTrue(
-//                f.bee().hasInvalidCourierAssignment(),
-//                "Disabled route was not detected as invalid"
-//        );
-//
-//        f.bee().reconcileCourierAssignment();
-//
-//        h.assertTrue(
-//                !f.bee().getCourierDelivery().isAssigned(),
-//                "Reconciliation did not clear assignment"
-//        );
+        Fixture f = fixture(h);
+        CourierRoute route = addRoute(h, f, CourierResourceType.ITEM);
+
+        assign(h, f, route);
+
+        h.assertTrue(!f.controller().setRouteEnabled(route.id(), false), "Controller allowed disabling a route with an active courier");
+
+        h.assertTrue(f.controller().getRoutes().get(route.id()).enabled(), "Rejected disable changed the stored route");
+
+        h.assertTrue(f.bee().getCourierDelivery().isAssigned(), "Rejected disable cleared the courier assignment");
+
+        h.assertTrue(!f.bee().hasInvalidCourierAssignment(), "Rejected disable invalidated the courier assignment");
+
+        h.assertTrue(route.id().equals(f.bee().getAssignedCourierRoute().id()), "Courier could no longer resolve its assigned route");
 
         h.succeed();
     }
+
 
     public static void deleteClearsAssignment(GameTestHelper h) {
-//        Fixture f = fixture(h);
-//
-//        CourierRoute route =
-//                addRoute(h, f, CourierResourceType.ITEM);
-//
-//        assign(h, f, route);
-//
-//        h.assertTrue(
-//                f.controller().removeRoute(route.id()),
-//                "Could not delete route"
-//        );
-//
-//        h.assertTrue(
-//                f.bee().hasInvalidCourierAssignment(),
-//                "Deleted route was not detected as invalid"
-//        );
-//
-//        f.bee().reconcileCourierAssignment();
-//
-//        h.assertTrue(
-//                !f.bee().getCourierDelivery().isAssigned(),
-//                "Reconciliation did not clear assignment"
-//        );
+        Fixture f = fixture(h);
+        CourierRoute route = addRoute(h, f, CourierResourceType.ITEM);
+
+        assign(h, f, route);
+
+        h.assertTrue(!f.controller().removeRoute(route.id()), "Controller allowed deleting a route with an active courier");
+
+        h.assertTrue(f.controller().getRoutes().containsKey(route.id()), "Rejected deletion removed the route");
+
+        h.assertTrue(f.bee().getCourierDelivery().isAssigned(), "Rejected deletion cleared the courier assignment");
+
+        h.assertTrue(!f.bee().hasInvalidCourierAssignment(), "Rejected deletion invalidated the courier assignment");
+
+        h.assertTrue(f.bee().getAssignedCourierRoute() != null, "Courier lost access to its assigned route");
 
         h.succeed();
     }
+
 
     public static void updatePreservesCargo(GameTestHelper h) {
-//        Fixture f = fixture(h);
-//        CourierRoute route =
-//                addRoute(h, f, CourierResourceType.ENERGY);
-//
-//        int amount = fillEnergy(h, f.bee());
-//        assign(h, f, route);
-//
-//        h.assertTrue(
-//                f.controller().updateRoute(
-//                        route.withEnabled(false)
-//                ),
-//                "Could not update route"
-//        );
-//
-//        f.bee().reconcileCourierAssignment();
-//
-//        h.assertTrue(
-//                !f.bee().getCourierDelivery().isAssigned(),
-//                "Route update did not invalidate assignment"
-//        );
-//
-//        h.assertTrue(
-//                f.bee().getCourierEnergyCargo().getAmountAsInt()
-//                        == amount,
-//                "Route update destroyed energy cargo"
-//        );
+        Fixture f = fixture(h);
+        CourierRoute route = addRoute(h, f, CourierResourceType.ENERGY);
+
+        int amount = fillEnergy(h, f.bee());
+        assign(h, f, route);
+
+        h.assertTrue(!f.controller().updateRoute(route.withEnabled(false)), "Controller allowed disabling an active energy route");
+
+        h.assertTrue(f.controller().getRoutes().get(route.id()).enabled(), "Rejected update disabled the route");
+
+        h.assertTrue(f.bee().getCourierDelivery().isAssigned(), "Rejected update cleared the courier assignment");
+
+        h.assertTrue(f.bee().getCourierEnergyCargo().getAmountAsInt() == amount, "Rejected update modified energy cargo");
+
+        h.assertTrue(!f.bee().hasInvalidCourierAssignment(), "Rejected update invalidated the assignment");
 
         h.succeed();
     }
+
 
     public static void priorityUpdate(GameTestHelper h) {
         Fixture f = fixture(h);
@@ -241,7 +217,7 @@ public final class CourierRouteLifecycleGameTests {
 
         h.assertTrue(f.controller().getRoutes().get(route.id()).enabled(), "Route remains disabled");
 
-        h.assertTrue(f.bee().assignCourierRoute(new CourierAssignment(f.controller().getColonyId(), route.id()), f.controller().getBlockPos()), "Reenabled route cannot accept a courier");
+        CourierTestFixtures.assignCourier(h, f.controller(), CONTROLLER, f.bee(), route);
 
         h.succeed();
     }

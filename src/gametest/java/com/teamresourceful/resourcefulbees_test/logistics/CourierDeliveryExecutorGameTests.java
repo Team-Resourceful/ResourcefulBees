@@ -2,21 +2,22 @@ package com.teamresourceful.resourcefulbees_test.logistics;
 
 import com.teamresourceful.resourcefulbees.common.blockentities.ColonyControllerBlockEntity;
 import com.teamresourceful.resourcefulbees.common.entities.entity.ResourcefulBee;
-import com.teamresourceful.resourcefulbees.common.logistics.*;
+import com.teamresourceful.resourcefulbees.common.logistics.CourierResourceType;
+import com.teamresourceful.resourcefulbees.common.logistics.CourierRoute;
+import com.teamresourceful.resourcefulbees.common.logistics.CourierRouteExecutionMode;
+import com.teamresourceful.resourcefulbees.common.logistics.TransferStatus;
 import com.teamresourceful.resourcefulbees.common.logistics.courier.CourierAssignment;
 import com.teamresourceful.resourcefulbees.common.logistics.courier.CourierDeliveryExecutor;
 import com.teamresourceful.resourcefulbees.common.logistics.courier.CourierState;
-import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModBlocks;
+import com.teamresourceful.resourcefulbees_test.util.CourierTestFixtures;
 import com.teamresourceful.resourcefulbees_test.util.TestUtilities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -34,8 +35,10 @@ public final class CourierDeliveryExecutorGameTests {
 
     private static final BlockPos SOURCE = new BlockPos(1, 2, 1);
     private static final BlockPos DESTINATION = new BlockPos(3, 2, 1);
+    private static final BlockPos FAR_AWAY = new BlockPos(10, 2, 10);
 
     private static final ItemResource IRON = ItemResource.of(Items.IRON_INGOT);
+
 
     private CourierDeliveryExecutorGameTests() {
     }
@@ -49,96 +52,86 @@ public final class CourierDeliveryExecutorGameTests {
         };
     }
 
-    private static CourierRoute route(GameTestHelper helper) {
-        return new CourierRoute(UUID.randomUUID(), CourierResourceType.ITEM, new CourierEndpoint(helper.absolutePos(SOURCE), Direction.UP), new CourierEndpoint(helper.absolutePos(DESTINATION), Direction.UP), true, 0, CourierRouteExecutionMode.COURIER, CourierFilter.NONE);
+    private record Fixture(ChestBlockEntity source, ChestBlockEntity destination, CourierRoute route) {
     }
 
-    private static void setup(GameTestHelper helper) {
-        helper.setBlock(SOURCE, Blocks.CHEST);
-        helper.setBlock(DESTINATION, Blocks.CHEST);
+    private static CourierRoute route(GameTestHelper helper, BlockPos source, BlockPos destination) {
+        return CourierTestFixtures.createRoute(helper, UUID.randomUUID(), source, destination, CourierResourceType.ITEM, CourierRouteExecutionMode.COURIER, 0);
+    }
+
+    private static Fixture setup(GameTestHelper helper) {
+        ChestBlockEntity source = TestUtilities.createChest(helper, SOURCE);
+
+        ChestBlockEntity destination = TestUtilities.createChest(helper, DESTINATION);
+
+        return new Fixture(source, destination, route(helper, SOURCE, DESTINATION));
     }
 
     private static int count(ChestBlockEntity chest) {
-        int total = 0;
-
-        for (int slot = 0; slot < chest.getContainerSize(); slot++) {
-            total += chest.getItem(slot).getCount();
-        }
-
-        return total;
+        return TestUtilities.countAllItems(chest);
     }
 
-    private static void fill(ItemStacksResourceHandler cargo, int amount) {
+    private static void fill(ItemStacksResourceHandler cargo, ItemResource resource, int amount) {
         try (Transaction tx = Transaction.openRoot()) {
-            int inserted = cargo.insert(IRON, amount, tx);
+            int inserted = cargo.insert(resource, amount, tx);
 
             if (inserted != amount) {
-                throw new IllegalStateException("Could not initialize courier cargo");
+                throw new IllegalStateException("Could not initialize courier cargo: expected " + amount + ", inserted " + inserted);
             }
 
             tx.commit();
         }
     }
 
+    private static void fill(ItemStacksResourceHandler cargo, int amount) {
+        fill(cargo, IRON, amount);
+    }
+
+
     public static void courierPickup(GameTestHelper helper) {
-        setup(helper);
+        Fixture fixture = setup(helper);
 
-        ChestBlockEntity source = helper.getBlockEntity(SOURCE, ChestBlockEntity.class);
-
-        source.setItem(0, new net.minecraft.world.item.ItemStack(Items.IRON_INGOT, 32));
+        TestUtilities.setChestItem(fixture.source(), Items.IRON_INGOT, 32);
 
         ItemStacksResourceHandler cargo = cargo();
 
-        var result = CourierDeliveryExecutor.pickup(helper.getLevel(), route(helper), cargo, 16);
+        var result = CourierDeliveryExecutor.pickup(helper.getLevel(), fixture.route(), cargo, 16);
 
-        if (result.amountMoved() != 16 || result.status() != TransferStatus.SUCCESS || count(source) != 16 || cargo.getAmountAsInt(0) != 16) {
-            helper.fail("Courier pickup failed");
-            return;
-        }
+        helper.assertTrue(result.amountMoved() == 16 && result.status() == TransferStatus.SUCCESS && count(fixture.source()) == 16 && cargo.getAmountAsInt(0) == 16, "Courier pickup failed");
 
         helper.succeed();
     }
 
     public static void courierDelivery(GameTestHelper helper) {
-        setup(helper);
-
-        ChestBlockEntity destination = helper.getBlockEntity(DESTINATION, ChestBlockEntity.class);
+        Fixture fixture = setup(helper);
 
         ItemStacksResourceHandler cargo = cargo();
         fill(cargo, 16);
 
-        var result = CourierDeliveryExecutor.deliver(helper.getLevel(), route(helper), cargo, 16);
+        var result = CourierDeliveryExecutor.deliver(helper.getLevel(), fixture.route(), cargo, 16);
 
-        if (result.amountMoved() != 16 || result.status() != TransferStatus.SUCCESS || cargo.getAmountAsInt(0) != 0 || count(destination) != 16) {
-            helper.fail("Courier delivery failed");
-            return;
-        }
+        helper.assertTrue(result.amountMoved() == 16 && result.status() == TransferStatus.SUCCESS && cargo.getAmountAsInt(0) == 0 && count(fixture.destination()) == 16, "Courier delivery failed");
 
         helper.succeed();
     }
 
     public static void courierRejectsOccupiedPickup(GameTestHelper helper) {
-        setup(helper);
+        Fixture fixture = setup(helper);
 
-        ChestBlockEntity source = helper.getBlockEntity(SOURCE, ChestBlockEntity.class);
-
-        source.setItem(0, new net.minecraft.world.item.ItemStack(Items.IRON_INGOT, 32));
+        TestUtilities.setChestItem(fixture.source(), Items.IRON_INGOT, 32);
 
         ItemStacksResourceHandler cargo = cargo();
         fill(cargo, 8);
 
-        var result = CourierDeliveryExecutor.pickup(helper.getLevel(), route(helper), cargo, 16);
+        var result = CourierDeliveryExecutor.pickup(helper.getLevel(), fixture.route(), cargo, 16);
 
-        if (result.amountMoved() != 0 || count(source) != 32 || cargo.getAmountAsInt(0) != 8) {
-            helper.fail("Occupied courier picked up more items");
-            return;
-        }
+        helper.assertTrue(result.amountMoved() == 0 && count(fixture.source()) == 32 && cargo.getAmountAsInt(0) == 8, "Occupied courier picked up more items");
 
         helper.succeed();
     }
 
     public static void courierUnavailableDestination(GameTestHelper helper) {
-        setup(helper);
+        Fixture fixture = setup(helper);
 
         // Remove the destination inventory capability.
         helper.setBlock(DESTINATION, Blocks.STONE);
@@ -146,90 +139,49 @@ public final class CourierDeliveryExecutorGameTests {
         ItemStacksResourceHandler cargo = cargo();
         fill(cargo, 12);
 
-        var result = CourierDeliveryExecutor.deliver(helper.getLevel(), route(helper), cargo, 16);
+        var result = CourierDeliveryExecutor.deliver(helper.getLevel(), fixture.route(), cargo, 16);
 
-        if (result.status() != TransferStatus.DESTINATION_UNAVAILABLE || result.amountMoved() != 0 || cargo.getAmountAsInt(0) != 12 || !cargo.getResource(0).equals(IRON)) {
-            helper.fail("Courier lost cargo when destination was unavailable");
-            return;
-        }
+        helper.assertTrue(result.status() == TransferStatus.DESTINATION_UNAVAILABLE && result.amountMoved() == 0 && cargo.getAmountAsInt(0) == 12 && IRON.equals(cargo.getResource(0)), "Courier lost cargo when destination was unavailable");
 
         helper.succeed();
     }
 
 
     public static void courierRejectsRemotePickup(GameTestHelper helper) {
-        setup(helper);
+        Fixture fixture = setup(helper);
 
-        ResourcefulBee bee = TestUtilities.createSpawnedTestBee(helper);
+        ResourcefulBee bee = CourierTestFixtures.spawnCourier(helper, FAR_AWAY);
 
-        // Position the bee far from the source.
-        BlockPos farAway = helper.absolutePos(new BlockPos(10, 2, 10));
+        TestUtilities.setChestItem(fixture.source(), Items.IRON_INGOT, 16);
 
-        bee.setPos(farAway.getX() + 0.5D, farAway.getY() + 0.5D, farAway.getZ() + 0.5D);
+        var result = CourierDeliveryExecutor.pickup(bee, fixture.route(), 16);
 
-        ChestBlockEntity source = helper.getBlockEntity(SOURCE, ChestBlockEntity.class);
-
-        source.setItem(0, new ItemStack(Items.IRON_INGOT, 16));
-
-        var result = CourierDeliveryExecutor.pickup(bee, route(helper), 16);
-
-        if (result.amountMoved() != 0 || count(source) != 16 || bee.getCourierCargo().getAmountAsInt(0) != 0) {
-            helper.fail("Courier picked up items remotely");
-            return;
-        }
+        helper.assertTrue(result.amountMoved() == 0 && count(fixture.source()) == 16 && bee.getCourierCargo().getAmountAsInt(0) == 0, "Courier picked up items remotely");
 
         helper.succeed();
     }
 
     public static void courierRejectsRemoteDelivery(GameTestHelper helper) {
-        setup(helper);
+        Fixture fixture = setup(helper);
 
-        ResourcefulBee bee = TestUtilities.createSpawnedTestBee(helper);
+        ResourcefulBee bee = CourierTestFixtures.spawnCourier(helper, FAR_AWAY);
 
-        BlockPos farAway = helper.absolutePos(new BlockPos(10, 2, 10));
+        fill((ItemStacksResourceHandler) bee.getCourierCargo(), IRON, 16);
 
-        bee.setPos(farAway.getX() + 0.5D, farAway.getY() + 0.5D, farAway.getZ() + 0.5D);
+        var result = CourierDeliveryExecutor.deliver(bee, fixture.route(), 16);
 
-        ItemResource iron = ItemResource.of(Items.IRON_INGOT);
-
-        try (Transaction tx = Transaction.openRoot()) {
-            int inserted = bee.getCourierCargo().insert(iron, 16, tx);
-
-            if (inserted != 16) {
-                helper.fail("Failed to initialize cargo");
-                return;
-            }
-
-            tx.commit();
-        }
-
-        ChestBlockEntity destination = helper.getBlockEntity(DESTINATION, ChestBlockEntity.class);
-
-        var result = CourierDeliveryExecutor.deliver(bee, route(helper), 16);
-
-        if (result.amountMoved() != 0 || bee.getCourierCargo().getAmountAsInt(0) != 16 || count(destination) != 0) {
-            helper.fail("Courier delivered items remotely");
-            return;
-        }
+        helper.assertTrue(result.amountMoved() == 0 && bee.getCourierCargo().getAmountAsInt(0) == 16 && count(fixture.destination()) == 0, "Courier delivered items remotely");
 
         helper.succeed();
     }
+
 
     public static void courierDeathDropsCargo(GameTestHelper helper) {
         ResourcefulBee bee = TestUtilities.createSpawnedTestBee(helper);
 
         ItemResource diamonds = ItemResource.of(Items.DIAMOND);
 
-        try (Transaction transaction = Transaction.openRoot()) {
-            int inserted = bee.getCourierCargo().insert(diamonds, 16, transaction);
-
-            if (inserted != 16) {
-                helper.fail("Failed to initialize courier cargo");
-                return;
-            }
-
-            transaction.commit();
-        }
+        fill((ItemStacksResourceHandler) bee.getCourierCargo(), diamonds, 16);
 
         AABB dropArea = bee.getBoundingBox().inflate(3.0D);
 
@@ -238,62 +190,42 @@ public final class CourierDeliveryExecutorGameTests {
         helper.runAfterDelay(2, () -> {
             int dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class, dropArea).stream().filter(item -> item.getItem().is(Items.DIAMOND)).mapToInt(item -> item.getItem().getCount()).sum();
 
-            if (dropped != 16) {
-                helper.fail("Expected 16 diamonds dropped on death, found " + dropped);
-                return;
-            }
+            helper.assertTrue(dropped == 16, "Expected 16 diamonds dropped on death, found " + dropped);
 
-            if (bee.getCourierCargo().getAmountAsInt(0) != 0) {
-                helper.fail("Courier cargo was not emptied after death");
-                return;
-            }
+            helper.assertTrue(bee.getCourierCargo().getAmountAsInt(0) == 0, "Courier cargo was not emptied after death");
 
             helper.succeed();
         });
     }
 
+
     public static void courierEntityPersistence(GameTestHelper helper) {
+
         ServerLevel level = helper.getLevel();
 
-        // 1. Create a real colony controller.
         BlockPos controllerPos = new BlockPos(1, 2, 1);
         BlockPos sourcePos = new BlockPos(2, 2, 1);
         BlockPos destinationPos = new BlockPos(3, 2, 1);
 
-        helper.setBlock(controllerPos, ModBlocks.COLONY_CONTROLLER.get());
+        ColonyControllerBlockEntity controller = TestUtilities.createController(helper, controllerPos);
 
-        ColonyControllerBlockEntity controller = helper.getBlockEntity(controllerPos, ColonyControllerBlockEntity.class);
+        CourierRoute route = route(helper, sourcePos, destinationPos);
 
-        // 2. Register a courier-managed route.
-        CourierRoute route = new CourierRoute(UUID.randomUUID(), CourierResourceType.ITEM, new CourierEndpoint(helper.absolutePos(sourcePos), Direction.UP), new CourierEndpoint(helper.absolutePos(destinationPos), Direction.UP), true, 0, CourierRouteExecutionMode.COURIER, CourierFilter.NONE);
-
-        if (!controller.addRoute(route)) {
-            helper.fail("Could not register courier route");
-            return;
-        }
+        CourierTestFixtures.addRoute(helper, controller, route);
 
         CourierAssignment assignment = new CourierAssignment(controller.getColonyId(), route.id());
 
-        // 3. Create and assign the original bee.
         ResourcefulBee original = TestUtilities.createSpawnedTestBee(helper);
 
+        // Keep the original registration assertion here for its
+        // detailed failure diagnostics.
         helper.assertTrue(controller.registerCourier(original), "Registration failed: beePos=" + original.blockPosition() + ", controllerPos=" + controller.getBlockPos() + ", radius=" + controller.getOperatingRadius() + ", beeColony=" + original.getColonyId() + ", beeController=" + original.getColonyControllerPos() + ", alive=" + original.isAlive());
 
-        helper.assertTrue(original.assignCourierRoute(assignment, controller.getBlockPos()), "Could not assign courier route");
+        CourierTestFixtures.assignCourier(helper, controller, controllerPos, original, route);
 
-        // 4. Load 16 diamonds into its cargo.
         ItemResource diamonds = ItemResource.of(Items.DIAMOND);
+        fill((ItemStacksResourceHandler) original.getCourierCargo(), diamonds, 16);
 
-        try (Transaction transaction = Transaction.openRoot()) {
-            int inserted = original.getCourierCargo().insert(diamonds, 16, transaction);
-
-            if (inserted != 16) {
-                helper.fail("Could not initialize courier cargo");
-                return;
-            }
-
-            transaction.commit();
-        }
 
         // 5. Serialize the original bee.
         // Use the same registry access as your existing

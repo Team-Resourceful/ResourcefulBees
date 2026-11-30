@@ -1,9 +1,13 @@
 package com.teamresourceful.resourcefulbees_test.logistics;
 
 import com.teamresourceful.resourcefulbees.common.blockentities.ColonyControllerBlockEntity;
+import com.teamresourceful.resourcefulbees.common.lib.constants.ColonyConstants;
 import com.teamresourceful.resourcefulbees.common.logistics.*;
 import com.teamresourceful.resourcefulbees.common.logistics.courier.CourierWorkProbe;
 import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModBlocks;
+import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModItems;
+import com.teamresourceful.resourcefulbees_test.util.CourierTestFixtures;
+import com.teamresourceful.resourcefulbees_test.util.TestUtilities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -16,6 +20,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -32,18 +38,21 @@ public final class CourierSchedulerGameTests {
     private CourierSchedulerGameTests() {
     }
 
-    private static ColonyControllerBlockEntity controller(GameTestHelper helper) {
-        helper.setBlock(CONTROLLER, ModBlocks.COLONY_CONTROLLER.get());
 
-        return helper.getBlockEntity(CONTROLLER, ColonyControllerBlockEntity.class);
+    private static ColonyControllerBlockEntity controller(GameTestHelper helper) {
+        return TestUtilities.createController(helper, CONTROLLER);
     }
 
     private static ChestBlockEntity chest(GameTestHelper helper, BlockPos pos) {
         return helper.getBlockEntity(pos, ChestBlockEntity.class);
     }
 
-    private static CourierRoute route(GameTestHelper helper, BlockPos source, BlockPos destination, int priority, CourierRouteExecutionMode routeExecutionMode) {
-        return new CourierRoute(UUID.randomUUID(), CourierResourceType.ITEM, new CourierEndpoint(helper.absolutePos(source), Direction.UP), new CourierEndpoint(helper.absolutePos(destination), Direction.UP), true, priority, routeExecutionMode, CourierFilter.NONE);
+    private static ChestBlockEntity createChest(GameTestHelper helper, BlockPos pos) {
+        return TestUtilities.createChest(helper, pos);
+    }
+
+    private static CourierRoute route(GameTestHelper helper, BlockPos source, BlockPos destination, int priority, CourierRouteExecutionMode mode) {
+        return CourierTestFixtures.createRoute(helper, UUID.randomUUID(), source, destination, CourierResourceType.ITEM, mode, priority);
     }
 
     private static CourierRoute route(GameTestHelper helper, BlockPos source, BlockPos destination, int priority) {
@@ -53,8 +62,8 @@ public final class CourierSchedulerGameTests {
     private static int count(ChestBlockEntity chest) {
         int total = 0;
 
-        for (int i = 0; i < chest.getContainerSize(); i++) {
-            total += chest.getItem(i).getCount();
+        for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+            total += chest.getItem(slot).getCount();
         }
 
         return total;
@@ -63,10 +72,9 @@ public final class CourierSchedulerGameTests {
     private static void assertCount(GameTestHelper helper, ChestBlockEntity chest, int expected) {
         int actual = count(chest);
 
-        if (actual != expected) {
-            helper.fail("Expected " + expected + " items, got " + actual);
-        }
+        helper.assertTrue(actual == expected, "Expected " + expected + " items, got " + actual);
     }
+
 
     /**
      * Test 1: Verify automatic controller ticking.
@@ -76,13 +84,10 @@ public final class CourierSchedulerGameTests {
     public static void controllerTicksTransfers(GameTestHelper helper) {
         ColonyControllerBlockEntity controller = controller(helper);
 
-        helper.setBlock(SOURCE, Blocks.CHEST);
-        helper.setBlock(DESTINATION, Blocks.CHEST);
+        ChestBlockEntity source = createChest(helper, SOURCE);
+        ChestBlockEntity destination = createChest(helper, DESTINATION);
 
-        ChestBlockEntity source = chest(helper, SOURCE);
-        ChestBlockEntity destination = chest(helper, DESTINATION);
-
-        source.setItem(0, new ItemStack(Items.IRON_INGOT, 32));
+        TestUtilities.setChestItem(source, Items.IRON_INGOT, 32);
 
         CourierRoute route = route(helper, SOURCE, DESTINATION, 0);
 
@@ -188,60 +193,78 @@ public final class CourierSchedulerGameTests {
         helper.succeed();
     }
 
+
     /**
-     * Test 4: Verify routes outside a reduced radius are not executed.
+     * Verify that radius upgrades cannot be removed while
+     * existing routes depend on the larger operating radius.
      */
     public static void controllerRespectsReducedRadius(GameTestHelper helper) {
         ColonyControllerBlockEntity controller = controller(helper);
 
-        helper.setBlock(SOURCE, Blocks.CHEST);
-        helper.setBlock(DESTINATION, Blocks.CHEST);
+        ItemResource radiusUpgrade = ItemResource.of(ModItems.COLONY_RADIUS_UPGRADE.get());
 
-        ChestBlockEntity source = chest(helper, SOURCE);
-        ChestBlockEntity destination = chest(helper, DESTINATION);
+        int radiusSlot = ColonyConstants.RADIUS_SLOT;
 
-        source.setItem(0, new ItemStack(Items.IRON_INGOT, 32));
+        helper.assertTrue(controller.getOperatingRadius() == 16, "Expected default operating radius of 16");
 
-        CourierRoute route = route(helper, SOURCE, DESTINATION, 0);
+        // Install one radius upgrade through the validated inventory API.
+        try (Transaction transaction = Transaction.openRoot()) {
+            int inserted = controller.getUpgradeInventory().insert(radiusSlot, radiusUpgrade, 1, transaction);
 
-        if (!controller.addRoute(route)) {
-            helper.fail("Controller rejected initially valid route");
-            return;
+            helper.assertTrue(inserted == 1, "Could not install radius upgrade");
+            transaction.commit();
         }
-//todo fix or delete this test
-//        controller.setOperatingRadius(1);
-//        controller.setTransferInterval(1);
-//
-//        if (controller.isRouteWithinRange(route)) {
-//            helper.fail("Route should be outside the reduced operating radius");
-//            return;
-//        }
-//
-//        helper.runAfterDelay(5, () -> {
-//            if (count(source) != 32 || count(destination) != 0) {
-//                helper.fail("Controller transferred items outside its operating radius");
-//                return;
-//            }
-//
-//            if (!controller.getRoutes().containsKey(route.id())) {
-//                helper.fail("Radius reduction unexpectedly deleted the route");
-//                return;
-//            }
-//
-//            helper.succeed();
-//        });
+
+        helper.assertTrue(controller.getOperatingRadius() == 32, "Expected upgraded operating radius of 32");
+
+        // Create a route that requires the upgraded radius.
+        // The endpoints do not need physical inventories for this
+        // route-validation test.
+        BlockPos controllerPos = helper.absolutePos(CONTROLLER);
+
+        CourierRoute distantRoute = new CourierRoute(UUID.randomUUID(), CourierResourceType.ITEM, new CourierEndpoint(controllerPos.offset(17, 0, 0), Direction.UP), new CourierEndpoint(controllerPos.offset(18, 0, 0), Direction.UP), true, 0, CourierRouteExecutionMode.INSTANT, CourierFilter.NONE);
+
+        helper.assertTrue(controller.addRoute(distantRoute), "Controller rejected route within upgraded radius");
+
+        // The route would be outside the default radius.
+        // Removing the upgrade must therefore be rejected.
+        try (Transaction transaction = Transaction.openRoot()) {
+            int extracted = controller.getUpgradeInventory().extract(radiusSlot, radiusUpgrade, 1, transaction);
+
+            helper.assertTrue(extracted == 0, "Controller allowed radius reduction with an out-of-range route");
+        }
+
+        helper.assertTrue(controller.getOperatingRadius() == 32, "Rejected radius reduction changed operating radius");
+
+        helper.assertTrue(controller.getRoutes().containsKey(distantRoute.id()), "Rejected radius reduction removed the route");
+
+        // Once the route is removed, the radius can safely shrink.
+        helper.assertTrue(controller.removeRoute(distantRoute.id()), "Could not remove distant route");
+
+        try (Transaction transaction = Transaction.openRoot()) {
+            int extracted = controller.getUpgradeInventory().extract(radiusSlot, radiusUpgrade, 1, transaction);
+
+            helper.assertTrue(extracted == 1, "Could not remove radius upgrade after removing distant route");
+
+            transaction.commit();
+        }
+
+        helper.assertTrue(controller.getOperatingRadius() == 16, "Operating radius did not return to 16");
+
+        helper.assertTrue(!controller.isRouteWithinRange(distantRoute), "Distant route incorrectly considered in range");
+
+        helper.assertTrue(!controller.addRoute(distantRoute), "Controller accepted route outside reduced radius");
+
         helper.succeed();
     }
+
 
     /**
      * Test 5: Verify interval enforcement using explicit logical ticks.
      */
     public static void schedulerRespectsInterval(GameTestHelper helper) {
-        helper.setBlock(SOURCE, Blocks.CHEST);
-        helper.setBlock(DESTINATION, Blocks.CHEST);
-
-        ChestBlockEntity source = chest(helper, SOURCE);
-        ChestBlockEntity destination = chest(helper, DESTINATION);
+        ChestBlockEntity source = createChest(helper, SOURCE);
+        ChestBlockEntity destination = createChest(helper, DESTINATION);
 
         source.setItem(0, new ItemStack(Items.IRON_INGOT, 64));
 
@@ -275,18 +298,13 @@ public final class CourierSchedulerGameTests {
      * Test 6: Verify strict priority scheduling.
      */
     public static void schedulerPrioritizesRoutes(GameTestHelper helper) {
-        helper.setBlock(SOURCE, Blocks.CHEST);
-        helper.setBlock(DESTINATION, Blocks.CHEST);
-        helper.setBlock(SECOND_SOURCE, Blocks.CHEST);
-        helper.setBlock(SECOND_DESTINATION, Blocks.CHEST);
+        ChestBlockEntity lowSource = createChest(helper, SOURCE);
+        ChestBlockEntity lowDestination = createChest(helper, DESTINATION);
+        ChestBlockEntity highSource = createChest(helper, SECOND_SOURCE);
+        ChestBlockEntity highDestination = createChest(helper, SECOND_DESTINATION);
 
-        ChestBlockEntity lowSource = chest(helper, SOURCE);
-        ChestBlockEntity lowDestination = chest(helper, DESTINATION);
-        ChestBlockEntity highSource = chest(helper, SECOND_SOURCE);
-        ChestBlockEntity highDestination = chest(helper, SECOND_DESTINATION);
-
-        lowSource.setItem(0, new ItemStack(Items.IRON_INGOT, 32));
-        highSource.setItem(0, new ItemStack(Items.GOLD_INGOT, 32));
+        TestUtilities.setChestItem(lowSource, Items.IRON_INGOT, 32);
+        TestUtilities.setChestItem(highSource, Items.GOLD_INGOT, 32);
 
         CourierRoute lowPriority = route(helper, SOURCE, DESTINATION, 1);
 
@@ -352,15 +370,10 @@ public final class CourierSchedulerGameTests {
 
 
     public static void schedulerRoundRobin(GameTestHelper helper) {
-        helper.setBlock(SOURCE, Blocks.CHEST);
-        helper.setBlock(DESTINATION, Blocks.CHEST);
-        helper.setBlock(SECOND_SOURCE, Blocks.CHEST);
-        helper.setBlock(SECOND_DESTINATION, Blocks.CHEST);
-
-        ChestBlockEntity sourceA = chest(helper, SOURCE);
-        ChestBlockEntity destinationA = chest(helper, DESTINATION);
-        ChestBlockEntity sourceB = chest(helper, SECOND_SOURCE);
-        ChestBlockEntity destinationB = chest(helper, SECOND_DESTINATION);
+        ChestBlockEntity sourceA = createChest(helper, SOURCE);
+        ChestBlockEntity destinationA = createChest(helper, DESTINATION);
+        ChestBlockEntity sourceB = createChest(helper, SECOND_SOURCE);
+        ChestBlockEntity destinationB = createChest(helper, SECOND_DESTINATION);
 
         sourceA.setItem(0, new ItemStack(Items.IRON_INGOT, 32));
         sourceB.setItem(0, new ItemStack(Items.GOLD_INGOT, 32));
@@ -403,15 +416,10 @@ public final class CourierSchedulerGameTests {
 
 
     public static void schedulerHandlesRouteRemoval(GameTestHelper helper) {
-        helper.setBlock(SOURCE, Blocks.CHEST);
-        helper.setBlock(DESTINATION, Blocks.CHEST);
-        helper.setBlock(SECOND_SOURCE, Blocks.CHEST);
-        helper.setBlock(SECOND_DESTINATION, Blocks.CHEST);
-
-        ChestBlockEntity sourceA = chest(helper, SOURCE);
-        ChestBlockEntity destinationA = chest(helper, DESTINATION);
-        ChestBlockEntity sourceB = chest(helper, SECOND_SOURCE);
-        ChestBlockEntity destinationB = chest(helper, SECOND_DESTINATION);
+        ChestBlockEntity sourceA = createChest(helper, SOURCE);
+        ChestBlockEntity destinationA = createChest(helper, DESTINATION);
+        ChestBlockEntity sourceB = createChest(helper, SECOND_SOURCE);
+        ChestBlockEntity destinationB = createChest(helper, SECOND_DESTINATION);
 
         sourceA.setItem(0, new ItemStack(Items.IRON_INGOT, 32));
         sourceB.setItem(0, new ItemStack(Items.GOLD_INGOT, 32));
@@ -472,15 +480,10 @@ public final class CourierSchedulerGameTests {
     }
 
     public static void schedulerHandlesPriorityChanges(GameTestHelper helper) {
-        helper.setBlock(SOURCE, Blocks.CHEST);
-        helper.setBlock(DESTINATION, Blocks.CHEST);
-        helper.setBlock(SECOND_SOURCE, Blocks.CHEST);
-        helper.setBlock(SECOND_DESTINATION, Blocks.CHEST);
-
-        ChestBlockEntity sourceA = chest(helper, SOURCE);
-        ChestBlockEntity destinationA = chest(helper, DESTINATION);
-        ChestBlockEntity sourceB = chest(helper, SECOND_SOURCE);
-        ChestBlockEntity destinationB = chest(helper, SECOND_DESTINATION);
+        ChestBlockEntity sourceA = createChest(helper, SOURCE);
+        ChestBlockEntity destinationA = createChest(helper, DESTINATION);
+        ChestBlockEntity sourceB = createChest(helper, SECOND_SOURCE);
+        ChestBlockEntity destinationB = createChest(helper, SECOND_DESTINATION);
 
         sourceA.setItem(0, new ItemStack(Items.IRON_INGOT, 32));
         sourceB.setItem(0, new ItemStack(Items.GOLD_INGOT, 32));
@@ -504,7 +507,7 @@ public final class CourierSchedulerGameTests {
         }
 
         // Raise route B above route A.
-        CourierRoute promotedB = new CourierRoute(routeB.id(), routeB.resourceType(), routeB.source(), routeB.destination(), routeB.enabled(), 20, routeB.executionMode(), CourierFilter.NONE);
+        CourierRoute promotedB = routeB.withPriority(20);
 
         routes.put(promotedB.id(), promotedB);
 
@@ -534,15 +537,11 @@ public final class CourierSchedulerGameTests {
 
         helper.setBlock(controllerBPos, ModBlocks.COLONY_CONTROLLER.get());
 
-        ColonyControllerBlockEntity controllerB = helper.getBlockEntity(controllerBPos, ColonyControllerBlockEntity.class);
+        ColonyControllerBlockEntity controllerB = TestUtilities.createController(helper, controllerBPos);
 
-        helper.setBlock(SOURCE, Blocks.CHEST);
-        helper.setBlock(middlePos, Blocks.CHEST);
-        helper.setBlock(finalDestinationPos, Blocks.CHEST);
-
-        ChestBlockEntity source = chest(helper, SOURCE);
-        ChestBlockEntity middle = chest(helper, middlePos);
-        ChestBlockEntity destination = chest(helper, finalDestinationPos);
+        ChestBlockEntity source = createChest(helper, SOURCE);
+        ChestBlockEntity middle = createChest(helper, middlePos);
+        ChestBlockEntity destination = createChest(helper, finalDestinationPos);
 
         source.setItem(0, new ItemStack(Items.IRON_INGOT, 64));
 
@@ -589,7 +588,7 @@ public final class CourierSchedulerGameTests {
 
     public static void doubleChestSelfTransfer(GameTestHelper helper) {
         BlockPos leftPos = SOURCE;
-        BlockPos rightPos = DESTINATION;
+        BlockPos rightPos;
 
         BlockState leftState = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.LEFT);
 
@@ -619,7 +618,7 @@ public final class CourierSchedulerGameTests {
 
         left.setItem(0, new ItemStack(Items.IRON_INGOT, 32));
 
-        CourierRoute selfRoute = new CourierRoute(UUID.randomUUID(), CourierResourceType.ITEM, new CourierEndpoint(helper.absolutePos(leftPos), Direction.UP), new CourierEndpoint(helper.absolutePos(rightPos), Direction.UP), true, 0);
+        CourierRoute selfRoute = CourierTestFixtures.createRoute(helper, UUID.randomUUID(), leftPos, rightPos, CourierResourceType.ITEM, CourierRouteExecutionMode.COURIER, 0);
 
         TransferResult result = CourierTransferEngine.transfer(helper.getLevel(), selfRoute, 16);
 
@@ -644,17 +643,12 @@ public final class CourierSchedulerGameTests {
     public static void courierModeSkipsInstantScheduler(GameTestHelper helper) {
         ColonyControllerBlockEntity controller = controller(helper);
 
-        helper.setBlock(SOURCE, Blocks.CHEST);
-        helper.setBlock(DESTINATION, Blocks.CHEST);
-
-        ChestBlockEntity source = chest(helper, SOURCE);
-        ChestBlockEntity destination = chest(helper, DESTINATION);
+        ChestBlockEntity source = createChest(helper, SOURCE);
+        ChestBlockEntity destination = createChest(helper, DESTINATION);
 
         source.setItem(0, new ItemStack(Items.IRON_INGOT, 16));
 
-        CourierRoute base = route(helper, SOURCE, DESTINATION, 0);
-
-        CourierRoute courierRoute = new CourierRoute(base.id(), base.resourceType(), base.source(), base.destination(), base.enabled(), base.priority(), CourierRouteExecutionMode.COURIER, CourierFilter.NONE);
+        CourierRoute courierRoute = route(helper, SOURCE, DESTINATION, 0, CourierRouteExecutionMode.COURIER);
 
         if (!controller.addRoute(courierRoute)) {
             helper.fail("Could not register courier-managed route");
@@ -676,11 +670,8 @@ public final class CourierSchedulerGameTests {
     public static void instantModeStillTransfers(GameTestHelper helper) {
         ColonyControllerBlockEntity controller = controller(helper);
 
-        helper.setBlock(SOURCE, Blocks.CHEST);
-        helper.setBlock(DESTINATION, Blocks.CHEST);
-
-        ChestBlockEntity source = chest(helper, SOURCE);
-        ChestBlockEntity destination = chest(helper, DESTINATION);
+        ChestBlockEntity source = createChest(helper, SOURCE);
+        ChestBlockEntity destination = createChest(helper, DESTINATION);
 
         source.setItem(0, new ItemStack(Items.IRON_INGOT, 16));
 
@@ -706,10 +697,8 @@ public final class CourierSchedulerGameTests {
     public static void emptySourceHasNoWork(GameTestHelper helper) {
         ColonyControllerBlockEntity controller = controller(helper);
 
-        helper.setBlock(SOURCE, Blocks.CHEST);
-        helper.setBlock(DESTINATION, Blocks.CHEST);
-
-        ChestBlockEntity source = chest(helper, SOURCE);
+        ChestBlockEntity source = createChest(helper, SOURCE);
+        ChestBlockEntity destination = createChest(helper, DESTINATION);
         source.clearContent();
 
         CourierRoute route = route(helper, SOURCE, DESTINATION, 0, CourierRouteExecutionMode.COURIER);
@@ -722,11 +711,8 @@ public final class CourierSchedulerGameTests {
     public static void probeDoesNotTransferItems(GameTestHelper helper) {
         ColonyControllerBlockEntity controller = controller(helper);
 
-        helper.setBlock(SOURCE, Blocks.CHEST);
-        helper.setBlock(DESTINATION, Blocks.CHEST);
-
-        ChestBlockEntity source = chest(helper, SOURCE);
-        ChestBlockEntity destination = chest(helper, DESTINATION);
+        ChestBlockEntity source = createChest(helper, SOURCE);
+        ChestBlockEntity destination = createChest(helper, DESTINATION);
 
         source.clearContent();
         destination.clearContent();

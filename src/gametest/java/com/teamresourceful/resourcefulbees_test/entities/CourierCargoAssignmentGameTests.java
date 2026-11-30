@@ -2,9 +2,11 @@ package com.teamresourceful.resourcefulbees_test.entities;
 
 import com.teamresourceful.resourcefulbees.common.blockentities.ColonyControllerBlockEntity;
 import com.teamresourceful.resourcefulbees.common.entities.entity.ResourcefulBee;
+import com.teamresourceful.resourcefulbees.common.lib.constants.ColonyConstants;
 import com.teamresourceful.resourcefulbees.common.logistics.*;
 import com.teamresourceful.resourcefulbees.common.logistics.courier.CourierState;
-import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModBlocks;
+import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModItems;
+import com.teamresourceful.resourcefulbees_test.util.CourierTestFixtures;
 import com.teamresourceful.resourcefulbees_test.util.TestUtilities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,9 +14,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 
 import java.util.List;
 import java.util.UUID;
@@ -40,40 +42,34 @@ public final class CourierCargoAssignmentGameTests {
         return new CourierFilter(CourierFilterMode.BLACKLIST, List.of(new CourierFilterEntry(Identifier.parse(itemId))));
     }
 
+
     private static CourierRoute route(GameTestHelper helper, CourierFilter filter, int priority) {
-        return new CourierRoute(UUID.randomUUID(), CourierResourceType.ITEM, new CourierEndpoint(helper.absolutePos(SOURCE), Direction.UP), new CourierEndpoint(helper.absolutePos(DESTINATION), Direction.UP), true, priority, CourierRouteExecutionMode.COURIER, filter);
+        return CourierTestFixtures.createRoute(helper, UUID.randomUUID(), SOURCE, Direction.UP, DESTINATION, Direction.UP, CourierResourceType.ITEM, CourierRouteExecutionMode.COURIER, true, priority, filter);
     }
+
 
     private static Fixture strandedFixture(GameTestHelper helper, boolean allowAi) {
-        helper.setBlock(CONTROLLER, ModBlocks.COLONY_CONTROLLER.get());
-        helper.setBlock(SOURCE, Blocks.CHEST);
-        helper.setBlock(DESTINATION, Blocks.CHEST);
+        ColonyControllerBlockEntity controller = TestUtilities.createController(helper, CONTROLLER);
 
-        ColonyControllerBlockEntity controller = helper.getBlockEntity(CONTROLLER, ColonyControllerBlockEntity.class);
-        ChestBlockEntity destination = helper.getBlockEntity(DESTINATION, ChestBlockEntity.class);
-        destination.clearContent();
-        helper.getBlockEntity(SOURCE, ChestBlockEntity.class).clearContent();
+        TestUtilities.createChest(helper, SOURCE);
 
-        CourierRoute original = route(helper, CourierFilter.NONE, 0);
-        helper.assertTrue(controller.addRoute(original), "Initial route registration failed");
+        ChestBlockEntity destination = TestUtilities.createChest(helper, DESTINATION);
 
-        ResourcefulBee bee = TestUtilities.createSpawnedTestBee(helper);
-//        BlockPos start = helper.absolutePos(BEE_START);
-//        bee.setPos(start.getX() + 0.5D, start.getY() + 0.5D, start.getZ() + 0.5D);
-//        bee.setNoAi(!allowAi); // Freeze movement in assignment-only tests.
-//
-//        helper.assertTrue(controller.registerCourier(bee), "Courier registration failed");
-//        helper.assertTrue(bee.assignCourierRoute(
-//                new CourierAssignment(controller.getColonyId(), original.id()),
-//                helper.absolutePos(CONTROLLER)), "Initial assignment failed");
-//
-//        ((ItemStacksResourceHandler) bee.getCourierCargo()).set(0, IRON, 8);
-//        helper.assertTrue(controller.removeRoute(original.id()), "Initial route removal failed");
-//        helper.assertTrue(bee.hasInvalidCourierAssignment(), "Deleted route not detected");
-//        bee.reconcileCourierAssignment();
-//        assertStranded(helper, controller, bee);
+        ResourcefulBee bee = CourierTestFixtures.spawnCourier(helper, BEE_START);
+
+        bee.setNoAi(!allowAi);
+
+        CourierTestFixtures.registerCourier(helper, controller, bee);
+
+        ((ItemStacksResourceHandler) bee.getCourierCargo()).set(0, IRON, 8);
+
+        helper.assertTrue(!bee.getCourierDelivery().isAssigned(), "Courier unexpectedly assigned during setup");
+
+        assertStranded(helper, controller, bee);
+
         return new Fixture(controller, bee, destination);
     }
+
 
     private static void assertCargo(GameTestHelper helper, ResourcefulBee bee, int amount) {
         helper.assertTrue(bee.getCourierCargo().getAmountAsInt(0) == amount, "Unexpected courier cargo amount");
@@ -96,18 +92,19 @@ public final class CourierCargoAssignmentGameTests {
         assertCargo(helper, fixture.bee(), 8);
     }
 
+
     private static void checkAfterAssignmentCycles(GameTestHelper helper, Fixture fixture, CourierRoute expected) {
-        final int[] ticks = {0};
-        final boolean[] finished = {false};
-        helper.onEachTick(() -> {
-//            if (finished[0]) return;
-//            if (++ticks[0] < 65) return; // > 3 controller assignment intervals (20 ticks each).
-//            finished[0] = true;
-//            if (expected == null) assertStranded(helper, fixture.controller(), fixture.bee());
-//            else assertAssigned(helper, fixture, expected);
+        helper.runAfterDelay(65, () -> {
+            if (expected == null) {
+                assertStranded(helper, fixture.controller(), fixture.bee());
+            } else {
+                assertAssigned(helper, fixture, expected);
+            }
+
             helper.succeed();
         });
     }
+
 
     public static void strandedCargoNoCompatibleRoute(GameTestHelper helper) {
         Fixture fixture = strandedFixture(helper, false);
@@ -136,80 +133,106 @@ public final class CourierCargoAssignmentGameTests {
 
     public static void strandedCargoPrioritySelection(GameTestHelper helper) {
         Fixture fixture = strandedFixture(helper, false);
+        fixture.controller().getUpgradeInventory().set(ColonyConstants.ROUTES_SLOT, ItemResource.of(ModItems.COLONY_ROUTE_UPGRADE.get()), 1);
+
+        helper.assertTrue(fixture.controller().getMaxRoutes() >= 3, "Priority test requires at least 3 route slots; available=" + fixture.controller().getMaxRoutes());
         CourierRoute incompatible = route(helper, whitelist("minecraft:gold_ingot"), 100);
         CourierRoute preferred = route(helper, whitelist("minecraft:iron_ingot"), 50);
-//        CourierRoute lower = route(helper, whitelist("minecraft:iron_ingot"), 10);
-//        helper.assertTrue(fixture.controller().addRoute(incompatible), "Could not add gold route");
-//        helper.assertTrue(fixture.controller().addRoute(preferred), "Could not add preferred route");
-//        helper.assertTrue(fixture.controller().addRoute(lower), "Could not add lower-priority route");
+        CourierRoute lower = route(helper, whitelist("minecraft:iron_ingot"), 10);
+        helper.assertTrue(fixture.controller().addRoute(incompatible), "Could not add gold route");
+        helper.assertTrue(fixture.controller().addRoute(preferred), "Could not add preferred route");
+        helper.assertTrue(fixture.controller().addRoute(lower), "Could not add lower-priority route");
         checkAfterAssignmentCycles(helper, fixture, preferred);
     }
 
+
     public static void strandedCargoResumesDelivery(GameTestHelper helper) {
-//        Fixture fixture = strandedFixture(helper, true);
-//        CourierRoute replacement = route(helper, whitelist("minecraft:iron_ingot"), 0);
-//        helper.assertTrue(fixture.controller().addRoute(replacement),
-//                "Could not add delivery recovery route");
-//
-//        final int[] ticks = {0};
-//        final boolean[] finished = {false};
-//        final boolean[] assigned = {false};
-//        helper.onEachTick(() -> {
-//            if (finished[0]) return;
-//            ticks[0]++;
-//            if (!fixture.bee().isAlive()) {
-//                finished[0] = true;
-//                helper.fail("Courier died before completing recovered delivery");
-//                return;
-//            }
-//            var assignment = fixture.bee().getCourierDelivery().getAssignment();
-//            if (assignment != null && assignment.routeId().equals(replacement.id())) {
-//                assigned[0] = true;
-//            }
-//            int delivered = 0;
-//            for (int slot = 0; slot < fixture.destination().getContainerSize(); slot++) {
-//                ItemStack stack = fixture.destination().getItem(slot);
-//                if (stack.is(Items.IRON_INGOT)) delivered += stack.getCount();
-//            }
-//            int cargo = fixture.bee().getCourierCargo().getAmountAsInt(0);
-//            if (delivered + cargo != 8) {
-//                finished[0] = true;
-//                helper.fail("Recovered cargo conservation failure: delivered="
-//                        + delivered + ", cargo=" + cargo);
-//                return;
-//            }
-//            if (assigned[0] && delivered == 8 && cargo == 0) {
-//                finished[0] = true;
-//                helper.succeed();
-//            } else if (ticks[0] > 1200) {
-//                finished[0] = true;
-//                helper.fail("Recovered courier delivery timed out: state="
-//                        + fixture.bee().getCourierState() + ", delivered=" + delivered);
-//            }
-//        });
-        helper.succeed();
+        Fixture fixture = strandedFixture(helper, true);
+
+        CourierRoute replacement = route(helper, whitelist("minecraft:iron_ingot"), 0);
+
+        helper.assertTrue(fixture.controller().addRoute(replacement), "Could not add delivery recovery route");
+
+        final int[] ticks = {0};
+        final boolean[] finished = {false};
+        final boolean[] assigned = {false};
+
+        helper.onEachTick(() -> {
+            if (finished[0]) return;
+
+            ticks[0]++;
+
+            if (!fixture.bee().isAlive()) {
+                finished[0] = true;
+                helper.fail("Courier died before completing recovered delivery");
+                return;
+            }
+
+            var assignment = fixture.bee().getCourierDelivery().getAssignment();
+
+            if (assignment != null && assignment.routeId().equals(replacement.id())) {
+                assigned[0] = true;
+            }
+
+            int delivered = TestUtilities.countItems(fixture.destination(), Items.IRON_INGOT);
+
+            int cargo = fixture.bee().getCourierCargo().getAmountAsInt(0);
+
+            if (delivered + cargo != 8) {
+                finished[0] = true;
+                helper.fail("Recovered cargo conservation failure: delivered=" + delivered + ", cargo=" + cargo);
+                return;
+            }
+
+            if (assigned[0] && delivered == 8 && cargo == 0) {
+                finished[0] = true;
+                helper.succeed();
+                return;
+            }
+
+            if (ticks[0] >= 1200) {
+                finished[0] = true;
+                helper.fail("Recovered courier delivery timed out: state=" + fixture.bee().getCourierState() + ", delivered=" + delivered + ", cargo=" + cargo + ", assigned=" + assigned[0]);
+            }
+        });
     }
 
+
+
     public static void strandedCargoWaitsForNewRoute(GameTestHelper helper) {
-//        Fixture fixture = strandedFixture(helper, false);
-//        final int[] ticks = {0};
-//        final boolean[] finished = {false};
-//        final CourierRoute[] replacement = {null};
-//        helper.onEachTick(() -> {
-//            if (finished[0]) return;
-//            ticks[0]++;
-//            if (ticks[0] == 65) {
-//                assertStranded(helper, fixture.controller(), fixture.bee());
-//                replacement[0] = route(helper, whitelist("minecraft:iron_ingot"), 0);
-//                helper.assertTrue(fixture.controller().addRoute(replacement[0]),
-//                        "Could not add delayed replacement route");
-//            }
-//            if (ticks[0] == 130) {
-//                finished[0] = true;
-//                assertAssigned(helper, fixture, replacement[0]);
-//                helper.succeed();
-//            }
-//        });
-        helper.succeed();
+        Fixture fixture = strandedFixture(helper, false);
+
+        final int[] ticks = {0};
+        final boolean[] finished = {false};
+        final CourierRoute[] replacement = {null};
+
+        helper.onEachTick(() -> {
+            if (finished[0]) return;
+
+            ticks[0]++;
+
+            if (!fixture.bee().isAlive()) {
+                finished[0] = true;
+                helper.fail("Stranded courier died while waiting for a route");
+                return;
+            }
+
+            if (ticks[0] == 65) {
+                assertStranded(helper, fixture.controller(), fixture.bee());
+
+                replacement[0] = route(helper, whitelist("minecraft:iron_ingot"), 0);
+
+                helper.assertTrue(fixture.controller().addRoute(replacement[0]), "Could not add delayed replacement route");
+            }
+
+            if (ticks[0] == 130) {
+                finished[0] = true;
+
+                assertAssigned(helper, fixture, replacement[0]);
+
+                helper.succeed();
+            }
+        });
     }
+
 }
