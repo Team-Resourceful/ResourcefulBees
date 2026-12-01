@@ -27,7 +27,6 @@ import com.teamresourceful.resourcefulbees.common.setup.GameSetup;
 import com.teamresourceful.resourcefulbees.common.setup.MissingRegistrySetup;
 import com.teamresourceful.resourcefulbees.common.setup.data.*;
 import com.teamresourceful.resourcefulbees.common.world.workers.LevelWorkEvents;
-import com.teamresourceful.resourcefulbees.gametest.ModGameTest;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
@@ -101,7 +100,6 @@ public class ResourcefulBees {
         ModBiomeModifiers.init(modEventBus);
         ModAttachments.ATTACHMENTS.register(modEventBus);
 
-        ModGameTest.register(modEventBus);
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ResourcefulBees) to respond directly to events.
         // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
