@@ -625,17 +625,11 @@ public class ResourcefulBee extends CustomBeeEntity {
     }
 
     public @Nullable CourierRoute getAssignedCourierRoute() {
-        if (!(level() instanceof ServerLevel serverLevel) || colonyControllerPos == null || !serverLevel.hasChunkAt(colonyControllerPos)) {
-            return null;
-        }
-
-        if (!(serverLevel.getBlockEntity(colonyControllerPos) instanceof ColonyControllerBlockEntity controller)) {
-            return null;
-        }
+        var controller = getLoadedColonyController();
 
         CourierAssignment assignment = courierDelivery.getAssignment();
 
-        if (assignment == null || !controller.getColonyId().equals(assignment.colonyId())) {
+        if (assignment == null || controller == null || !controller.getColonyId().equals(assignment.colonyId())) {
             return null;
         }
 
@@ -666,17 +660,11 @@ public class ResourcefulBee extends CustomBeeEntity {
             return true;
         }
 
-        if (!serverLevel.hasChunkAt(colonyControllerPos)) {
-            return false;
-        }
-
-        if (!(serverLevel.getBlockEntity(colonyControllerPos) instanceof ColonyControllerBlockEntity controller)) {
-            return true;
-        }
+        var controller = getLoadedColonyController();
 
         CourierAssignment assignment = courierDelivery.getAssignment();
 
-        if (assignment == null || !controller.getColonyId().equals(assignment.colonyId()) || !belongsToColony(assignment.colonyId()) || !controller.isCourierRegistered(getUUID())) {
+        if (assignment == null || controller == null || !controller.getColonyId().equals(assignment.colonyId()) || !belongsToColony(assignment.colonyId()) || !controller.isCourierRegistered(getUUID())) {
             return true;
         }
 
@@ -850,6 +838,18 @@ public class ResourcefulBee extends CustomBeeEntity {
 
     public @Nullable BlockPos getColonyControllerPos() {
         return colonyControllerPos;
+    }
+
+    private @Nullable ColonyControllerBlockEntity getLoadedColonyController() {
+        if (!(level() instanceof ServerLevel serverLevel)
+                || colonyControllerPos == null
+                || !serverLevel.hasChunkAt(colonyControllerPos)) {
+            return null;
+        }
+
+        return serverLevel.getBlockEntity(colonyControllerPos)
+                instanceof ColonyControllerBlockEntity controller
+                ? controller : null;
     }
 
     public boolean transferColony(UUID expectedOldColonyId, BlockPos expectedOldControllerPos, UUID newColonyId, BlockPos newControllerPos) {
