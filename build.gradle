@@ -22,7 +22,7 @@ group = mod_group_id
 
 repositories {
     // Add here additional repositories if required by some of the dependencies below.
-    // mavenLocal()
+    mavenLocal()
     maven { url = "https://maven.teamresourceful.com/repository/maven-public/" }
     maven { url = "https://cursemaven.com" }
 }
@@ -126,7 +126,7 @@ dependencies {
     api "com.teamresourceful:bytecodecs:1.1.2"
     api "com.teamresourceful:yabn:1.0.3"
     implementation "earth.terrarium.olympus:olympus-neoforge-26.4:1.10.0"
-    jarJar "earth.terrarium.olympus:olympus-neoforge-:1.10.0"
+    jarJar "earth.terrarium.olympus:olympus-neoforge-26.4:1.10.0"
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
