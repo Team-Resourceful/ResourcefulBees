@@ -3,9 +3,11 @@ package com.teamresourceful.resourcefulbees.common.lib.defaults;
 import com.teamresourceful.resourcefulbees.common.lib.constants.ModIdentifier;
 import com.teamresourceful.resourcefulbees.common.lib.records.HiveType;
 import com.teamresourceful.resourcefullib.common.exceptions.UtilityClassException;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
@@ -15,7 +17,7 @@ public final class DefaultHiveTypes {
         throw new UtilityClassException();
     }
 
-    private static BlockBehaviour.Properties makeNestProperty(MapColor color, SoundType soundType){
+    private static BlockBehaviour.Properties makeNestProperty(MapColor color, ResourceKey<BlockSoundSet> soundType){
         return BlockBehaviour.Properties.of().strength(1.0F).mapColor(color).sound(soundType);
     }
 
@@ -27,7 +29,7 @@ public final class DefaultHiveTypes {
             .build(ModIdentifier.of("acacia"));
 
     private static BlockBehaviour.Properties makeWoodNestProperties() {
-        return makeNestProperty(MapColor.WOOD, SoundType.WOOD);
+        return makeNestProperty(MapColor.WOOD, BlockSoundSets.WOOD);
     }
 
     public static final HiveType BIRCH = new HiveType.Builder()
@@ -39,21 +41,21 @@ public final class DefaultHiveTypes {
 
     public static final HiveType BROWN_MUSHROOM = new HiveType.Builder()
             .type("brown_mushroom")
-            .properties(() -> makeNestProperty(MapColor.DIRT, SoundType.WOOD))
+            .properties(() -> makeNestProperty(MapColor.DIRT, BlockSoundSets.WOOD))
             .hiveBreakBlocks(() -> Blocks.BROWN_MUSHROOM_BLOCK)
             .tierOneRecipeMaterial(() -> Items.BROWN_MUSHROOM_BLOCK)
             .build(ModIdentifier.of("brown_mushroom"));
 
     public static final HiveType CRIMSON = new HiveType.Builder()
             .type("crimson")
-            .properties(() -> makeNestProperty(MapColor.CRIMSON_STEM, SoundType.STEM))
+            .properties(() -> makeNestProperty(MapColor.CRIMSON_STEM, BlockSoundSets.STEM))
             .hiveBreakBlocks(() -> Blocks.CRIMSON_STEM)
             .tierOneRecipeMaterial(() -> Items.CRIMSON_PLANKS)
             .build(ModIdentifier.of("crimson"));
 
     public static final HiveType CRIMSON_NYLIUM = new HiveType.Builder()
             .type("crimson_nylium")
-            .properties(() -> makeNestProperty(MapColor.CRIMSON_NYLIUM, SoundType.STEM))
+            .properties(() -> makeNestProperty(MapColor.CRIMSON_NYLIUM, BlockSoundSets.STEM))
             .hiveBreakBlocks(() -> Blocks.CRIMSON_NYLIUM)
             .tierOneRecipeMaterial(() -> Items.CRIMSON_NYLIUM)
             .build(ModIdentifier.of("crimson_nylium"));
@@ -67,7 +69,7 @@ public final class DefaultHiveTypes {
 
     public static final HiveType GRASS = new HiveType.Builder()
             .type("grass")
-            .properties(() -> makeNestProperty(MapColor.GRASS, SoundType.GRASS))
+            .properties(() -> makeNestProperty(MapColor.GRASS, BlockSoundSets.GRASS))
             .hiveBreakBlocks(() -> Blocks.GRASS_BLOCK)
             .tierOneRecipeMaterial(() -> Items.GRASS_BLOCK)
             .build(ModIdentifier.of("grass"));
@@ -81,7 +83,7 @@ public final class DefaultHiveTypes {
 
     public static final HiveType NETHERRACK = new HiveType.Builder()
             .type("netherrack")
-            .properties(() -> makeNestProperty(MapColor.NETHER, SoundType.NETHERRACK))
+            .properties(() -> makeNestProperty(MapColor.NETHER, BlockSoundSets.NETHERRACK))
             .hiveBreakBlocks(() -> Blocks.NETHERRACK)
             .tierOneRecipeMaterial(() -> Items.NETHERRACK)
             .build(ModIdentifier.of("netherrack"));
@@ -95,21 +97,21 @@ public final class DefaultHiveTypes {
 
     public static final HiveType PRISMARINE = new HiveType.Builder()
             .type("prismarine")
-            .properties(() -> makeNestProperty(MapColor.DIAMOND, SoundType.STONE))
+            .properties(() -> makeNestProperty(MapColor.DIAMOND, BlockSoundSets.STONE))
             .hiveBreakBlocks(() -> Blocks.PRISMARINE)
             .tierOneRecipeMaterial(() -> Items.PRISMARINE)
             .build(ModIdentifier.of("prismarine"));
 
     public static final HiveType CHORUS = new HiveType.Builder()
             .type("chorus")
-            .properties(() -> makeNestProperty(MapColor.COLOR_MAGENTA, SoundType.STONE))
+            .properties(() -> makeNestProperty(MapColor.COLOR_MAGENTA, BlockSoundSets.STONE))
             .hiveBreakBlocks(() -> Blocks.CHORUS_FLOWER)
             .tierOneRecipeMaterial(() -> Items.PURPUR_BLOCK)
             .build(ModIdentifier.of("chorus"));
 
     public static final HiveType RED_MUSHROOM = new HiveType.Builder()
             .type("red_mushroom")
-            .properties(() -> makeNestProperty(MapColor.COLOR_RED, SoundType.STEM))
+            .properties(() -> makeNestProperty(MapColor.COLOR_RED, BlockSoundSets.STEM))
             .hiveBreakBlocks(() -> Blocks.RED_MUSHROOM_BLOCK)
             .tierOneRecipeMaterial(() -> Items.RED_MUSHROOM_BLOCK)
             .build(ModIdentifier.of("red_mushroom"));
@@ -123,21 +125,21 @@ public final class DefaultHiveTypes {
 
     public static final HiveType WARPED = new HiveType.Builder()
             .type("warped")
-            .properties(() -> makeNestProperty(MapColor.WARPED_STEM, SoundType.STEM))
+            .properties(() -> makeNestProperty(MapColor.WARPED_STEM, BlockSoundSets.STEM))
             .hiveBreakBlocks(() -> Blocks.WARPED_STEM)
             .tierOneRecipeMaterial(() -> Items.WARPED_PLANKS)
             .build(ModIdentifier.of("warped"));
 
     public static final HiveType WARPED_NYLIUM = new HiveType.Builder()
             .type("warped_nylium")
-            .properties(() -> makeNestProperty(MapColor.WARPED_NYLIUM, SoundType.STEM))
+            .properties(() -> makeNestProperty(MapColor.WARPED_NYLIUM, BlockSoundSets.STEM))
             .hiveBreakBlocks(() -> Blocks.WARPED_NYLIUM)
             .tierOneRecipeMaterial(() -> Items.WARPED_NYLIUM)
             .build(ModIdentifier.of("warped_nylium"));
 
     public static final HiveType WITHER = new HiveType.Builder()
             .type("wither")
-            .properties(() -> makeNestProperty(MapColor.COLOR_BLACK, SoundType.BASALT))
+            .properties(() -> makeNestProperty(MapColor.COLOR_BLACK, BlockSoundSets.BASALT))
             .tierOneRecipeMaterial(() -> Items.WITHER_SKELETON_SKULL)
             .build(ModIdentifier.of("wither"));
 

@@ -1,7 +1,7 @@
 {
   "model": {
     "type": "neoforge:fluid_container",
-    "fluid": "resourcefulbees:honey_fluid_source",
+    "fluid": "resourcefulbees:honey_fluid",
     "textures": {
       "base": "minecraft:item/bucket",
       "particle": "minecraft:item/bucket",

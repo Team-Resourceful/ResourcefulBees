@@ -13,9 +13,9 @@ import com.teamresourceful.resourcefulbees.common.networking.NetworkHandler;
 import com.teamresourceful.resourcefulbees.common.networking.packets.client.BeeconSettingPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -109,11 +109,11 @@ public class EnderBeeconScreen extends AbstractContainerScreen<EnderBeeconMenu> 
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         if (tileEntity != null) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, SPRITE_SIZE, SPRITE_SIZE, 0, 0, this.leftPos, this.topPos, 180, 199);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, SPRITE_SIZE, SPRITE_SIZE, 180, 57, leftPos+124, topPos+40, 42, 47);
+            graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, SPRITE_SIZE, SPRITE_SIZE, 0, 0, this.leftPos, this.topPos, 180, 199);
+            graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, SPRITE_SIZE, SPRITE_SIZE, 180, 57, leftPos+124, topPos+40, 42, 47);
         }
     }
 
@@ -181,7 +181,7 @@ public class EnderBeeconScreen extends AbstractContainerScreen<EnderBeeconMenu> 
             boolean visible = y < bottom
                     && y + widget.getHeight() > top;
 
-            widget.visible = visible;
+            widget.setVisible(visible);
             widget.active = visible;
         }
     }
@@ -223,9 +223,9 @@ public class EnderBeeconScreen extends AbstractContainerScreen<EnderBeeconMenu> 
         }
 
         @Override
-        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, 256, 256, 180, 45, this.getX(), this.getY(), this.getWidth(), this.getHeight(), ARGB.white(this.alpha));
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND,256, 256, 222, 45, this.getX() + (int)(this.value * (double)(this.width - 3)), this.getY()+2, 3, 7, ARGB.white(this.alpha));
+        public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+            graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, 256, 256, 180, 45, this.getX(), this.getY(), this.getWidth(), this.getHeight(), ARGB.white(this.alpha));
+            graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND,256, 256, 222, 45, this.getX() + (int)(this.value * (double)(this.width - 3)), this.getY()+2, 3, 7, ARGB.white(this.alpha));
             graphics.text(Minecraft.getInstance().font, getMessage(), getX() + 45, getY() +2, 0xFF683E36, false);
             //this.extractScrollingStringOverContents(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE), this.getMessage(), 20);
             this.handleCursor(graphics);

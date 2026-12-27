@@ -7,7 +7,6 @@ import com.teamresourceful.resourcefulbees.common.components.BeeLocatorData;
 import com.teamresourceful.resourcefulbees.common.items.locator.BeeLocatorItem;
 import com.teamresourceful.resourcefulbees.common.lib.constants.translations.BeeLocatorTranslations;
 import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModDataComponents;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
@@ -19,10 +18,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.neoforged.neoforge.client.gui.HudLayer;
 import org.jspecify.annotations.NonNull;
 
-public class BeeLocatorOverlay implements GuiLayer {
+public class BeeLocatorOverlay implements HudLayer {
 
     public static final BeeLocatorOverlay INSTANCE = new BeeLocatorOverlay();
 
@@ -31,7 +30,7 @@ public class BeeLocatorOverlay implements GuiLayer {
     private Entity displayBee;
 
     @Override
-    public void render(@NonNull GuiGraphicsExtractor graphics, @NonNull DeltaTracker partialTick) {
+    public void render(@NonNull GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
 
         Player player = mc.player;

@@ -50,7 +50,7 @@ public class HoneyGenRenderer implements BlockEntityRenderer<HoneyGeneratorBlock
         state.hasFluid = true;
         state.fluidHeight = Math.clamp(fluid.amount() / (float) tankData.capacity(), 0.0F, 1.0F);
 
-        if (fluid.getFluid() instanceof CustomHoneyFluid.Still customHoney) {
+        if (fluid.getFluid() instanceof CustomHoneyFluid customHoney) {
             state.fluidColor = customHoney.color();
         }
 

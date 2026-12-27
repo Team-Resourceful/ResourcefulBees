@@ -10,8 +10,6 @@ import com.teamresourceful.resourcefulbees.common.entities.CustomBeeEntityType;
 import com.teamresourceful.resourcefulbees.common.entities.entity.ResourcefulBee;
 import com.teamresourceful.resourcefulbees.common.fluids.CustomHoneyFluid;
 import com.teamresourceful.resourcefulbees.common.fluids.CustomHoneyFluidType;
-import com.teamresourceful.resourcefulbees.common.items.dispenser.ScraperDispenserBehavior;
-import com.teamresourceful.resourcefulbees.common.items.dispenser.ShearsDispenserBehavior;
 import com.teamresourceful.resourcefulbees.common.items.honey.CustomHoneyBottleItem;
 import com.teamresourceful.resourcefulbees.common.lib.constants.ModConstants;
 import com.teamresourceful.resourcefulbees.common.lib.constants.ModIdentifier;
@@ -26,17 +24,14 @@ import com.teamresourceful.resourcefullib.common.exceptions.UtilityClassExceptio
 import com.teamresourceful.resourcefullib.common.fluid.ResourcefulBucketItem;
 import com.teamresourceful.resourcefullib.common.fluid.data.FluidData;
 import com.teamresourceful.resourcefullib.common.registry.RegistryEntry;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
-import net.minecraft.core.dispenser.ShearsDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 
@@ -119,7 +114,7 @@ public final class RegistryHandler {
                 () -> new SpawnEggItem(
                         new Item.Properties()
                                 .setId(ResourceKey.create(Registries.ITEM, eggId))
-                                .spawnEgg(bee.get())
+                                .spawns(bee.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG)
                                 .component(ModDataComponents.FALLBACK_ITEM_MODEL.get(), ModIdentifier.of("bee_spawn_egg"))
                 )
         );
@@ -172,8 +167,7 @@ public final class RegistryHandler {
         data.getOptionalData(CustomHoneyFluidData.SERIALIZER)
                 .ifPresent(fluidData -> {
                     Identifier typeId = name.withSuffix("_honey");
-                    Identifier sourceId = name.withSuffix("_honey_fluid_source");
-                    Identifier flowingId = name.withSuffix("_honey_fluid_flowing");
+                    Identifier sourceId = name.withSuffix("_honey_fluid");
                     Identifier bucketId = name.withSuffix("_honey_bucket");
                     Identifier blockId = name.withSuffix("_honey_fluid_block");
 
@@ -181,20 +175,14 @@ public final class RegistryHandler {
 
                     FluidData fluidTypeData = fluidType.get();
 
-                    ModFluids.STILL_HONEY_FLUIDS.register(sourceId, () -> new CustomHoneyFluid.Still(fluidData, fluidTypeData));
-                    ModFluids.FLOWING_HONEY_FLUIDS.register(flowingId, () -> new CustomHoneyFluid.Flowing(fluidData, fluidTypeData));
+                    ModFluids.HONEY_FLUIDS.register(sourceId, () -> new CustomHoneyFluid(fluidData, fluidTypeData));
 
                     ModItems.HONEY_BUCKET_ITEMS.register(bucketId, () -> new ResourcefulBucketItem(fluidTypeData, new Item.Properties()
                             .setId(ResourceKey.create(Registries.ITEM, bucketId))
                             .stacksTo(1)
+                            .rarity(fluidData.fluidAttributesData().rarity())
                             .component(ModDataComponents.FALLBACK_ITEM_MODEL.get(), ModIdentifier.of("honey_bucket"))));
                     ModBlocks.registerHoneyFluidBlock(blockId, fluidData, fluidTypeData);
                 });
-    }
-
-    public static void registerDispenserBehaviors() {
-        DispenserBlock.registerBehavior(ModItems.SCRAPER.get().asItem(), new ScraperDispenserBehavior());
-        DispenseItemBehavior vanillaShearsBehavior = new ShearsDispenseItemBehavior();
-        DispenserBlock.registerBehavior(Items.SHEARS, new ShearsDispenserBehavior(vanillaShearsBehavior));
     }
 }

@@ -1,19 +1,16 @@
 package com.teamresourceful.resourcefulbees.common.setup;
 
 import com.teamresourceful.resourcefulbees.api.registry.BeeRegistry;
-import com.teamresourceful.resourcefulbees.common.commands.arguments.BeeArgument;
 import com.teamresourceful.resourcefulbees.common.data.ConfigDatapack;
 import com.teamresourceful.resourcefulbees.common.data.InMemoryDatapack;
 import com.teamresourceful.resourcefulbees.common.entities.entity.CustomBeeEntity;
 import com.teamresourceful.resourcefulbees.common.lib.constants.ModConstants;
 import com.teamresourceful.resourcefulbees.common.lib.constants.ModPaths;
-import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModArguments;
 import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModBlockEntityTypes;
 import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModEntities;
 import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModItems;
 import com.teamresourceful.resourcefullib.common.exceptions.UtilityClassException;
 import net.minecraft.SharedConstants;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackSelectionConfig;
@@ -43,11 +40,6 @@ public final class GameSetup {
     private GameSetup() throws UtilityClassException {
         throw new UtilityClassException();
     }
-
-    public static void initArguments() {
-        ArgumentTypeInfos.registerByClass(BeeArgument.class, ModArguments.BEE_TYPE.get());
-    }
-
 
     public static void initSpawns(RegisterSpawnPlacementsEvent event) {
         ModEntities.getModBees().forEach((s, entityType) ->

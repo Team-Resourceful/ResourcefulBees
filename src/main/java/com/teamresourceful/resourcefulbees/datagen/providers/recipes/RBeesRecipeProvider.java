@@ -172,7 +172,7 @@ public class RBeesRecipeProvider extends RecipeProvider {
         shaped(RecipeCategory.BUILDING_BLOCKS, ModItems.HONEY_GLASS.get(), 4)
                 .pattern("HG")
                 .pattern("GH")
-                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('G', Tags.BlockItems.GLASS_BLOCKS.item())
                 .define('H', ModItemTags.HONEY_BLOCKS)
                 .unlockedBy("has_honey_block", has(ModItemTags.HONEY_BLOCKS))
                 .save(output);
@@ -287,7 +287,7 @@ public class RBeesRecipeProvider extends RecipeProvider {
                 .pattern("WWW")
                 .pattern("WWW")
                 .define('W', ModItems.WAXED_PLANKS.get())
-                .define('C', Tags.Items.CHAINS)
+                .define('C', Tags.BlockItems.CHAINS.item())
                 .unlockedBy("has_wax", has(ModItemTags.WAX))
                 .save(output);
 
@@ -321,8 +321,8 @@ public class RBeesRecipeProvider extends RecipeProvider {
                 .pattern(" G ")
                 .pattern("G G")
                 .pattern("GGG")
-                .define('G', Tags.Items.GLASS_PANES_COLORLESS)
-                .unlockedBy("has_glass_panes", has(Tags.Items.GLASS_PANES_COLORLESS))
+                .define('G', Tags.BlockItems.GLASS_PANES_COLORLESS.item())
+                .unlockedBy("has_glass_panes", has(Tags.BlockItems.GLASS_PANES_COLORLESS.item()))
                 .save(output);
 
         /*
@@ -368,9 +368,9 @@ public class RBeesRecipeProvider extends RecipeProvider {
                 .pattern("PBP")
                 .define('E', Items.ENDER_EYE)
                 .define('P', Items.PURPUR_BLOCK)
-                .define('G', Tags.Items.GLASS_PANES)
+                .define('G', Tags.BlockItems.GLASS_PANES.item())
                 .define('B', Items.BEACON)
-                .unlockedBy("has_obsidian", has(Tags.Items.OBSIDIANS))
+                .unlockedBy("has_obsidian", has(Tags.BlockItems.OBSIDIANS.item()))
                 .save(output);
 
         shaped(RecipeCategory.MISC, ModItems.SOLIDIFICATION_CHAMBER_ITEM.get())
@@ -378,7 +378,7 @@ public class RBeesRecipeProvider extends RecipeProvider {
                 .pattern("IGI")
                 .pattern("SWS")
                 .define('I', Items.IRON_INGOT)
-                .define('G', Tags.Items.GLASS_PANES)
+                .define('G', Tags.BlockItems.GLASS_PANES.item())
                 .define('W', ModItemTags.WAX)
                 .define('S', ItemTags.STONE_TOOL_MATERIALS)
                 .unlockedBy("has_iron", has(Items.IRON_INGOT))
@@ -390,7 +390,7 @@ public class RBeesRecipeProvider extends RecipeProvider {
                 .pattern("IBI")
                 .define('I', Items.IRON_INGOT)
                 .define('B', ModItemTags.HONEY_BUCKETS)
-                .define('G', Tags.Items.GLASS_PANES)
+                .define('G', Tags.BlockItems.GLASS_PANES.item())
                 .define('S', Items.IRON_BARS)
                 .define('R', Items.REDSTONE)
                 .define('@', Items.IRON_BLOCK)

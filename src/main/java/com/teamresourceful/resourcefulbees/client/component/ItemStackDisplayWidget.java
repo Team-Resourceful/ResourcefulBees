@@ -26,7 +26,7 @@ public class ItemStackDisplayWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
         ItemStack itemStack = getStack();
 
         if (itemStack.isEmpty()) {
@@ -37,7 +37,7 @@ public class ItemStackDisplayWidget extends AbstractWidget {
         graphics.itemDecorations(Minecraft.getInstance().font, itemStack, getX(), getY());
 
         if (isHovered()) {
-            graphics.setTooltipForNextFrame(Minecraft.getInstance().font, itemStack, mouseX, mouseY);
+            graphics.setTooltipForNextFrame(Minecraft.getInstance().font, itemStack, graphics.mouseX(), graphics.mouseY());
         }
     }
 

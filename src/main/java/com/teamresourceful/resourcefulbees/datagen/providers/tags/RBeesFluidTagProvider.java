@@ -1,6 +1,5 @@
 package com.teamresourceful.resourcefulbees.datagen.providers.tags;
 
-import com.teamresourceful.resourcefulbees.common.lib.constants.ModConstants;
 import com.teamresourceful.resourcefulbees.common.lib.tags.ModFluidTags;
 import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModFluids;
 import net.minecraft.core.HolderLookup;
@@ -14,12 +13,12 @@ import java.util.concurrent.CompletableFuture;
 
 public class RBeesFluidTagProvider extends FluidTagsProvider {
     public RBeesFluidTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, ModConstants.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override
     protected void addTags(HolderLookup.@NonNull Provider registries) {
-        tag(ModFluidTags.HONEY).add(ResourceKey.create(BuiltInRegistries.FLUID.key(), ModFluids.HONEY_STILL.getId()));
+        tag(ModFluidTags.HONEY).add(ResourceKey.create(BuiltInRegistries.FLUID.key(), ModFluids.HONEY_FLUID.getId()));
     }
 
     @Override

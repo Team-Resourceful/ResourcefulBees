@@ -99,6 +99,8 @@ public class ResourcefulBees {
         ModIngredientTypes.register(modEventBus);
         ModBiomeModifiers.init(modEventBus);
         ModAttachments.ATTACHMENTS.register(modEventBus);
+        ModDispenseBehaviors.init(modEventBus);
+
 
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ResourcefulBees) to respond directly to events.
@@ -119,8 +121,7 @@ public class ResourcefulBees {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         NetworkHandler.init();
-        event.enqueueWork(RegistryHandler::registerDispenserBehaviors);
-        GameSetup.initArguments();
+        //GameSetup.initArguments();
     }
 
     private void onLoadingCompleted(FMLLoadCompleteEvent event) {

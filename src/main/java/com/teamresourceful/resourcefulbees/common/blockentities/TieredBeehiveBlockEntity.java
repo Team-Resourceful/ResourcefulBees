@@ -29,7 +29,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
@@ -80,7 +79,7 @@ public class TieredBeehiveBlockEntity extends BeehiveBlockEntity implements Smok
     public static void recalculateHoneyLevel(TieredBeehiveBlockEntity hive) {
         float combsInHive = hive.honeycombs.size();
         float percentValue = (combsInHive / hive.getBlock().getTier().maxCombs()) * 100;
-        int newState = (int) Mth.clamp((percentValue - (percentValue % 20)) / 20, 0, 5);
+        int newState = (int) Math.clamp((percentValue - (percentValue % 20)) / 20, 0, 5);
         if (hive.level != null) {
             hive.level.setBlockAndUpdate(hive.worldPosition, hive.getBlockState().setValue(BeehiveBlock.HONEY_LEVEL, newState));
         }

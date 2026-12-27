@@ -8,11 +8,11 @@ import com.teamresourceful.resourcefulbees.common.lib.util.MathUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -32,7 +32,7 @@ public final class TraitAuraRow extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
         if (aura.type() == AuraType.POTION) {
             renderPotionAura(graphics);
             return;
@@ -54,7 +54,7 @@ public final class TraitAuraRow extends AbstractWidget {
         PotionEffect potion = aura.potionEffect();
         Identifier sprite = BeepediaScreenUtil.getMobEffectSprite(potion.effect());
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, getX() + 1, getY() + 2, EFFECT_SIZE, EFFECT_SIZE);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, getX() + 1, getY() + 2, EFFECT_SIZE, EFFECT_SIZE);
         graphics.text(font, title(), getX() + 24, getY() + 1, aura.isBeneficial() ? 0xFF55FF7F : 0xFFFF5555);
         graphics.text(font, potionDetails(potion), getX() + 24, getY() + 12, 0xFFAAAAAA);
     }

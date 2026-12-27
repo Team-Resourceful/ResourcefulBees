@@ -1,6 +1,6 @@
 {
     "type": "resourcefulbees:honey_gen",
-    "honey": "resourcefulbees:catnip_honey_fluid_source",
+    "honey": "resourcefulbees:catnip_honey_fluid",
     "energyFillRate": 100,
     "honeyDrainRate": 1
 }

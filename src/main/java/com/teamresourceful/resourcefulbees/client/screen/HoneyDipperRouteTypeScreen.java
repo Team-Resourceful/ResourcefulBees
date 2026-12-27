@@ -8,9 +8,9 @@ import com.teamresourceful.resourcefulbees.common.networking.packets.client.Conf
 import earth.terrarium.olympus.client.components.Widgets;
 import earth.terrarium.olympus.client.components.renderers.WidgetRenderers;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
@@ -77,8 +77,8 @@ public final class HoneyDipperRouteTypeScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT);
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT);
     }
 }

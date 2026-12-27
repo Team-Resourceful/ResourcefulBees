@@ -89,7 +89,7 @@ public interface HoneyRegistry {
      */
     default FluidResource getResourceFromBottle(Item item) {
         if (item == Items.HONEY_BOTTLE) {
-            return FluidResource.of(ModFluids.HONEY_STILL.get());
+            return FluidResource.of(ModFluids.HONEY_FLUID.get());
         }
 
         if (!(item instanceof CustomHoneyBottleItem bottle)) {
@@ -106,7 +106,7 @@ public interface HoneyRegistry {
 
         return FluidResource.of(
                 honey.getFluidData()
-                        .stillFluid()
+                        .fluid()
                         .get()
         );
     }
@@ -119,7 +119,7 @@ public interface HoneyRegistry {
      */
     default Item getBottleFromFluid(FluidResource fluidResource) {
         Fluid fluid = fluidResource.getFluid();
-        if (fluid instanceof CustomHoneyFluid.Still honeyFluid) {
+        if (fluid instanceof CustomHoneyFluid honeyFluid) {
             Identifier id = honeyFluid.getHoneyFluidData().id();
 
             CustomHoneyData honey = getHoneyData(id);
@@ -133,7 +133,7 @@ public interface HoneyRegistry {
                     .get();
         }
 
-        return fluid.is(ModFluidTags.HONEY)
+        return fluid.defaultFluidState().is(ModFluidTags.HONEY)
                 ? Items.HONEY_BOTTLE
                 : Items.AIR;
     }

@@ -6,6 +6,7 @@ import com.teamresourceful.resourcefulbees.common.menus.content.PositionContent;
 import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModMenuTypes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.jetbrains.annotations.NotNull;
@@ -45,7 +46,7 @@ public class SolidificationChamberMenu extends AbstractModContainerMenu<Solidifi
 
     @Override
     protected void addMenuSlots() {
-        this.addSlot(new ResourceHandlerSlot(entity.itemHandler(), entity.itemHandler()::set, SolidificationChamberBlockEntity.BLOCK_OUTPUT, 93, 54) {
+        this.addSlot(new ResourceHandlerSlot(entity.itemHandler(), entity.itemHandler()::set, SolidificationChamberBlockEntity.BLOCK_OUTPUT, 93, 54, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(@NonNull ItemStack stack) {
                 return false;

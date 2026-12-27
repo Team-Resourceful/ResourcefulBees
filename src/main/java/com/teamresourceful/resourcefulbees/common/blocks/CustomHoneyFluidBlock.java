@@ -15,7 +15,7 @@ public class CustomHoneyFluidBlock extends LiquidBlock {
     public final HoneyFluidData honeyFluidData;
 
     public CustomHoneyFluidBlock(FluidData data, Properties properties, HoneyFluidData honeyFluidData) {
-        super(data.still().get(), properties);
+        super(data.fluid().get(), properties);
         data.setBlock(() -> this);
         this.honeyFluidData = honeyFluidData;
     }

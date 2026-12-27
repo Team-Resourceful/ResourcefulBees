@@ -656,8 +656,8 @@ public class ColonyControllerScreen extends AbstractContainerScreen<ColonyContro
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
         // Temporary background.
         // Replace with a custom sprite when the UI layout is finalized.
@@ -672,9 +672,9 @@ public class ColonyControllerScreen extends AbstractContainerScreen<ColonyContro
     }
 
     @Override
-    protected void extractLabels(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(@NonNull GuiGraphicsExtractor graphics) {
         if (selectedTab.get() == Tab.UPGRADES) {
-            super.extractLabels(graphics, mouseX, mouseY);
+            super.extractLabels(graphics);
         }
     }
 
@@ -820,19 +820,19 @@ public class ColonyControllerScreen extends AbstractContainerScreen<ColonyContro
         boolean routesTab = selectedTab.get() == Tab.ROUTES;
         boolean couriersTab = selectedTab.get() == Tab.COURIERS;
 
-        content.visible = !routesTab && !couriersTab;
+        content.setVisible(!routesTab && !couriersTab);
         content.active = !routesTab && !couriersTab;
 
-        routeSelector.visible = routesTab;
+        routeSelector.setVisible(routesTab);
         routeSelector.active = routesTab;
 
-        routeDetails.visible = routesTab;
+        routeDetails.setVisible(routesTab);
         routeDetails.active = routesTab;
 
-        courierSelector.visible = couriersTab;
+        courierSelector.setVisible(couriersTab);
         courierSelector.active = couriersTab;
 
-        courierDetails.visible = couriersTab;
+        courierDetails.setVisible(couriersTab);
         courierDetails.active = couriersTab;
     }
 

@@ -1,10 +1,10 @@
 package com.teamresourceful.resourcefulbees.client.component;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
@@ -33,15 +33,9 @@ public class BeeconToggleWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        //int textureU = this.selected ? this.u + 20 : this.u;
-        //int textureV = this.isHovered() ? this.v + 20 : this.v;
-
-        //graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.texture, 256, 256, textureU, textureV, this.getX(), this.getY(), 20, 20);
-
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
         int v1 = this.selected ? 0 : v + 15;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.texture, 256, 256, u, v1, getX(), getY(), 14, 14);
-        //graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.texture, 256, 256, u, v1, getX(), getY() + 15, 14, 14);
+        graphics.blitSprite(GuiPipeline.TEXTURED, this.texture, 256, 256, u, v1, getX(), getY(), 14, 14);
     }
 
     @Override

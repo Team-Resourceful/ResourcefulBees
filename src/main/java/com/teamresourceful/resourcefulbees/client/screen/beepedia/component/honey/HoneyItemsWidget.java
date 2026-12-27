@@ -28,18 +28,18 @@ public final class HoneyItemsWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
         int x = getX();
 
-        drawItem(graphics, bottle, Component.literal("Bottle"), x, mouseX, mouseY);
+        drawItem(graphics, bottle, Component.literal("Bottle"), x, graphics.mouseX(), graphics.mouseY());
 
         x += 50 + ITEM_GAP;
 
-        drawItem(graphics, bucket, Component.literal("Bucket"), x, mouseX, mouseY);
+        drawItem(graphics, bucket, Component.literal("Bucket"), x, graphics.mouseX(), graphics.mouseY());
 
         x += 50 + ITEM_GAP;
 
-        drawItem(graphics, block, Component.literal("Block"), x, mouseX, mouseY);
+        drawItem(graphics, block, Component.literal("Block"), x, graphics.mouseX(), graphics.mouseY());
     }
 
     private void drawItem(GuiGraphicsExtractor graphics, ItemStack stack, Component label, int x, int mouseX, int mouseY) {

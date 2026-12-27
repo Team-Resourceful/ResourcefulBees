@@ -7,6 +7,7 @@ import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModDataCo
 import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModMenuTypes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.jetbrains.annotations.NotNull;
@@ -55,7 +56,7 @@ public class HoneyGeneratorMenu extends AbstractModContainerMenu<HoneyGeneratorB
 
         for (int i = 0; i < 4; i++) {
             int finalI = i;
-            this.addSlot(new ResourceHandlerSlot(inv, inv::set, finalI, 53 + i * 18, 54) {
+            this.addSlot(new ResourceHandlerSlot(inv, inv::set, finalI, 53 + i * 18, 54, Slot.Section.CONTAINER) {
                 @Override
                 public boolean mayPlace(@NonNull ItemStack stack) {
                     return stack.has(ModDataComponents.UPGRADE) && stack.get(ModDataComponents.UPGRADE).isHoneyGenUpgrade(finalI);

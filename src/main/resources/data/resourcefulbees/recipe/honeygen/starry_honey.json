@@ -1,6 +1,6 @@
 {
     "type": "resourcefulbees:honey_gen",
-    "honey": "resourcefulbees:starry_honey_fluid_source",
+    "honey": "resourcefulbees:starry_honey_fluid",
     "energyFillRate": 1500,
     "honeyDrainRate": 20
 }

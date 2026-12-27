@@ -8,7 +8,6 @@ import com.geckolib.renderer.GeoArmorRenderer;
 import com.geckolib.util.GeckoLibUtil;
 import com.google.common.base.Suppliers;
 import com.teamresourceful.resourcefulbees.client.rendering.items.BeekeeperArmorRenderer;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -39,7 +38,7 @@ public class BeekeeperArmorItem extends Item implements GeoItem {
     @Override
     public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
         consumer.accept(new GeoRenderProvider() {
-            private final Supplier<GeoArmorRenderer<BeekeeperArmorItem, HumanoidRenderState>> renderer = Suppliers.memoize(BeekeeperArmorRenderer::new);
+            private final Supplier<BeekeeperArmorRenderer<?>> renderer = Suppliers.memoize(BeekeeperArmorRenderer::new);
 
             @Override
             public @Nullable GeoArmorRenderer<?, ?> getGeoArmorRenderer(@NonNull ItemStack itemStack, @NonNull EquipmentSlot equipmentSlot) {

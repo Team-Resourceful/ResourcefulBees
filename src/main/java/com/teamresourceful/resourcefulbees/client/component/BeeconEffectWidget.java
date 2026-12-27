@@ -8,13 +8,13 @@ import com.teamresourceful.resourcefulbees.common.lib.enums.BeeconPacketOption;
 import com.teamresourceful.resourcefulbees.common.networking.NetworkHandler;
 import com.teamresourceful.resourcefulbees.common.networking.packets.client.BeeconEffectPacket;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -60,11 +60,11 @@ public class BeeconEffectWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         graphics.enableScissor(clipLeft, clipTop, clipRight, clipBottom);
         try {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, 256, 256, 178, selected ? 112 : 136, getX(), getY() + 1, 27, 23);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, effectSprite, getX() + 2, getY() + 2, 18, 18);
+            graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, 256, 256, 178, selected ? 112 : 136, getX(), getY() + 1, 27, 23);
+            graphics.blitSprite(GuiPipeline.TEXTURED, effectSprite, getX() + 2, getY() + 2, 18, 18);
         } finally {
             graphics.disableScissor();
         }

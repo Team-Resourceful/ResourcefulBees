@@ -87,7 +87,7 @@ public final class LangGenerator {
         generateLang(ModItems.HONEYCOMB_BLOCK_ITEMS, ITEM, jsonObject);
         generateLang(ModBlocks.HONEYCOMB_BLOCKS, BLOCK, jsonObject);
         generateLang(ModBlocks.HONEY_FLUID_BLOCKS, BLOCK, jsonObject);
-        generateLang(ModFluids.STILL_HONEY_FLUIDS, FLUID, jsonObject);
+        generateLang(ModFluids.HONEY_FLUIDS, FLUID, jsonObject);
         generateLang((ResourcefulRegistry<?>) Stream.concat(Stream.of("honey"), HoneyRegistry.get().getHoneyTypes().stream()), FLUID_TYPE_RESOURCEFULBEES, jsonObject);
 
         return writeLangFile(jsonObject);

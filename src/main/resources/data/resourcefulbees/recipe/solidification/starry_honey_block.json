@@ -1,6 +1,6 @@
 {
   "fluid": {
-    "ingredient": "resourcefulbees:starry_honey_fluid_source",
+    "ingredient": "resourcefulbees:starry_honey_fluid",
     "amount": 1000
   },
   "result": {

@@ -24,7 +24,7 @@ public final class ScaledItemStackDisplayWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(@NotNull GuiGraphicsExtractor graphics) {
         if (stack.isEmpty()) {
             return;
         }
@@ -39,7 +39,7 @@ public final class ScaledItemStackDisplayWidget extends AbstractWidget {
         graphics.pose().popMatrix();
 
         if (isHovered()) {
-            graphics.setTooltipForNextFrame(Minecraft.getInstance().font, stack, mouseX, mouseY);
+            graphics.setTooltipForNextFrame(Minecraft.getInstance().font, stack, graphics.mouseX(), graphics.mouseY());
         }
     }
 

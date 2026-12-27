@@ -8,6 +8,7 @@ import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModRecipe
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
 import org.jspecify.annotations.NonNull;
 
@@ -41,6 +42,11 @@ public class RandomPollenRecipeFunction extends LootItemConditionalFunction {
         stack.set(ModDataComponents.POLLEN_RECIPE.get(), PollenRecipe.of(selected));
 
         return stack;
+    }
+
+    @Override
+    protected void validateCustom(@NonNull ValidationContext context) {
+
     }
 
     @Override

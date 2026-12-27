@@ -4,6 +4,7 @@ import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.teamresourceful.resourcefulbees.common.items.BeekeeperArmorItem;
 import com.teamresourceful.resourcefulbees.common.lib.constants.ModIdentifier;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
 
@@ -11,7 +12,11 @@ public class BeekeeperArmorModel extends GeoModel<BeekeeperArmorItem> {
 
     @Override
     public @NonNull Identifier getModelResource(@NonNull GeoRenderState renderState) {
-        return ModIdentifier.of("armor/beekeeper_suit");
+        return ModIdentifier.of(
+                renderState instanceof HumanoidRenderState state && state.isBaby
+                        ? "armor/beekeeper_suit_baby"
+                        : "armor/beekeeper_suit"
+        );
     }
 
     @Override

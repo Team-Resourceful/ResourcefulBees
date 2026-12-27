@@ -8,19 +8,7 @@ public interface HoneyFluidAttributesData {
 
     int lightLevel();
 
-    int density();
-
-    int temperature();
-
-    int viscosity();
-
     float fallDistanceModifier();
-
-    double motionScale();
-
-    boolean canPushEntities();
-
-    boolean canSwimIn();
 
     boolean canDrownIn();
 
@@ -38,5 +26,5 @@ public interface HoneyFluidAttributesData {
 
     LazyHolder<SoundEvent> bucketEmpty();
 
-    //LazyHolder<SoundEvent> extinguishSound();
+    LazyHolder<SoundEvent> extinguishSound();
 }

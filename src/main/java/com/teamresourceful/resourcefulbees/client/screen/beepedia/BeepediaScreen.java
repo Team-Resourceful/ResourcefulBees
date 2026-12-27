@@ -27,6 +27,7 @@ import earth.terrarium.olympus.client.layouts.LinearViewLayout;
 import earth.terrarium.olympus.client.utils.ListenableState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
@@ -35,7 +36,6 @@ import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
@@ -107,9 +107,9 @@ public final class BeepediaScreen extends Screen implements BeepediaNavigator {
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, beepediaX, beepediaY, beepediaWidth, beepediaHeight);
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, beepediaX, beepediaY, beepediaWidth, beepediaHeight);
     }
 
     @Override
@@ -499,7 +499,7 @@ public final class BeepediaScreen extends Screen implements BeepediaNavigator {
         titleRow.addChild(Widgets.text(Component.literal("Resourceful Bees")), LayoutSettings::alignHorizontallyCenter);
 
         FrameLayout logoRow = new FrameLayout(contentWidth, 16);
-        logoRow.addChild(Widgets.renderable((graphics, widget, _) -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LOGO, widget.getX() + (widget.getWidth() - 104) / 2, widget.getY(), 104, 16), widget -> widget.setSize(contentWidth, 16)));
+        logoRow.addChild(Widgets.renderable((graphics, widget, _) -> graphics.blitSprite(GuiPipeline.TEXTURED, LOGO, widget.getX() + (widget.getWidth() - 104) / 2, widget.getY(), 104, 16), widget -> widget.setSize(contentWidth, 16)));
 
         FrameLayout versionRow = new FrameLayout(contentWidth, 9);
         versionRow.addChild(Widgets.text(Component.literal("Beepedia v3.0")), LayoutSettings::alignHorizontallyCenter);

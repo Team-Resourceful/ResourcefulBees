@@ -30,7 +30,7 @@
         "resourcefulbees:abbee_bee"
     ],
     "fluid": {
-        "id": "resourcefulbees:honey_fluid_source",
+        "id": "resourcefulbees:honey_fluid",
         "amount": 250
     }
 }

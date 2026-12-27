@@ -23,7 +23,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HalfTransparentBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
@@ -49,7 +50,7 @@ public class CustomHoneyBlock extends HalfTransparentBlock implements Tradeable 
                 .speedFactor(data.speedFactor())
                 .jumpFactor(data.jumpFactor())
                 .noOcclusion()
-                .sound(SoundType.HONEY_BLOCK)
+                .sound(BlockSoundSets.HONEY_BLOCK)
         );
         this.color = data.color();
         this.data = data;
@@ -102,7 +103,8 @@ public class CustomHoneyBlock extends HalfTransparentBlock implements Tradeable 
         }
 
         if (entity.causeFallDamage(fallDistance, 0.2F, level.damageSources().fall())) {
-            entity.playSound(this.soundType.getFallSound(), this.soundType.getVolume() * 0.5F, this.soundType.getPitch() * 0.75F);
+            BlockSoundSet blockSoundSet = state.getSounds(level, pos, entity);
+            blockSoundSet.fallSound().ifPresent((fallSound) -> entity.playSound(fallSound, blockSoundSet.volume() * 0.5F, blockSoundSet.pitch() * 0.75F));
         }
     }
 

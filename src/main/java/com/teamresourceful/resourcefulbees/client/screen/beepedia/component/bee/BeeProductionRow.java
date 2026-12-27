@@ -7,11 +7,11 @@ import com.teamresourceful.resourcefulbees.client.util.BeepediaScreenUtil;
 import com.teamresourceful.resourcefulbees.common.lib.constants.ModIdentifier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -53,7 +53,7 @@ public final class BeeProductionRow extends AbstractWidget implements BeepediaTi
 
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
         ItemStack inputStack = input.getStack();
 
         if (inputStack.isEmpty()) {
@@ -69,15 +69,15 @@ public final class BeeProductionRow extends AbstractWidget implements BeepediaTi
         int outputX = left + 77;
 
         input.setPosition(inputX, itemY);
-        input.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        input.extractRenderState(graphics);
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, apiary ? APIARY : HIVE, left + 24, top, 50, 24);
+        graphics.blitSprite(GuiPipeline.TEXTURED, apiary ? APIARY : HIVE, left + 24, top, 50, 24);
 
         graphics.item(output, outputX, itemY);
         graphics.itemDecorations(Minecraft.getInstance().font, output, outputX, itemY);
 
-        if (BeepediaScreenUtil.isInside(mouseX, mouseY, outputX, itemY, 16, 16)) {
-            graphics.setTooltipForNextFrame(Minecraft.getInstance().font, output, mouseX, mouseY);
+        if (BeepediaScreenUtil.isInside(graphics.mouseX(), graphics.mouseY(), outputX, itemY, 16, 16)) {
+            graphics.setTooltipForNextFrame(Minecraft.getInstance().font, output, graphics.mouseX(), graphics.mouseY());
         }
     }
 

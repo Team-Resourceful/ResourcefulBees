@@ -45,7 +45,8 @@ public class TradeCommand {
     // Beekeeper trades
     // -------------------------------------------------------------------------
     static int generateBeekeeperTrades(CommandContext<CommandSourceStack> context) {
-        RegistryOps<JsonElement> registryOps = RegistryOps.create(JsonOps.INSTANCE, context.getSource().registryAccess());
+        //todo determine if .holderLookups or .holderGetters should be used here
+        RegistryOps<JsonElement> registryOps = context.getSource().holderLookups().createSerializationContext(JsonOps.INSTANCE);
 
         generateLevelThreeBeekeeperTrades(registryOps);
         generateLevelFiveBeekeeperTrades(registryOps);

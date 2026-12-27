@@ -8,13 +8,13 @@ import com.teamresourceful.resourcefulbees.common.registries.custom.BeeRegistry;
 import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModAttachments;
 import com.teamresourceful.resourcefulbees.common.resources.storage.beepedia.BeeDiscoveryData;
 import com.teamresourceful.resourcefullib.common.exceptions.UtilityClassException;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 
 public final class BeepediaCommand {
 
@@ -23,7 +23,7 @@ public final class BeepediaCommand {
     }
 
     public static ArgumentBuilder<CommandSourceStack, ?> register() {
-        return Commands.literal("beepedia").requires(stack -> stack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+        return Commands.literal("beepedia").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.literal("add").then(BeeArgument.argument().executes(ctx -> add(ctx, false)))
                                 .then(Commands.literal("*").executes(ctx -> add(ctx, true))))

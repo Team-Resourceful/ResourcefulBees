@@ -7,11 +7,11 @@ import com.teamresourceful.resourcefullib.common.item.LazyHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -38,7 +38,7 @@ public final class HoneyEffectRow extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
         Font font = Minecraft.getInstance().font;
 
         Identifier sprite = BeepediaScreenUtil.getMobEffectSprite(effect);
@@ -46,7 +46,7 @@ public final class HoneyEffectRow extends AbstractWidget {
         int iconX = getX() + 1;
         int iconY = getY() + 2;
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, iconX, iconY, EFFECT_SIZE, EFFECT_SIZE);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, iconX, iconY, EFFECT_SIZE, EFFECT_SIZE);
 
         Component name = effectName();
         graphics.text(font, name, getX() + 24, getY() + 1, effect.get().getCategory() == MobEffectCategory.HARMFUL ? 0xFFFF5555 : 0xFF55FF7F);

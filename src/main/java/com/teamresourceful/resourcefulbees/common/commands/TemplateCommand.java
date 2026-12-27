@@ -22,11 +22,10 @@ import com.teamresourceful.resourcefulbees.common.registries.custom.BeeDataRegis
 import com.teamresourceful.resourcefulbees.common.registries.custom.HoneyDataRegistry;
 import com.teamresourceful.resourcefullib.common.codecs.maps.DispatchMapCodec;
 import com.teamresourceful.resourcefullib.common.exceptions.UtilityClassException;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.RegistryOps;
-import net.minecraft.server.permissions.Permissions;
 
 import java.util.Optional;
 
@@ -42,15 +41,15 @@ public final class TemplateCommand {
 
     public static ArgumentBuilder<CommandSourceStack, ?> register() {
         LiteralArgumentBuilder<CommandSourceStack> builder = Commands.literal(TEMPLATE_STRING);
-        builder.then(Commands.literal("bee").requires(stack -> stack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)).executes(TemplateCommand::printBeeTemplate))
-                .then(Commands.literal("honeycomb").requires(stack -> stack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)).executes(TemplateCommand::printHoneycombTemplate))
-                .then(Commands.literal("honey").requires(stack -> stack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)).executes(TemplateCommand::printHoneyTemplate))
-                .then(Commands.literal("trait").requires(stack -> stack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)).executes(TemplateCommand::printTraitTemplate));
+        builder.then(Commands.literal("bee").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(TemplateCommand::printBeeTemplate))
+                .then(Commands.literal("honeycomb").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(TemplateCommand::printHoneycombTemplate))
+                .then(Commands.literal("honey").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(TemplateCommand::printHoneyTemplate))
+                .then(Commands.literal("trait").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(TemplateCommand::printTraitTemplate));
         return builder;
     }
 
     private static DynamicOps<JsonElement> registryOps(CommandContext<CommandSourceStack> context) {
-        return RegistryOps.create(JsonOps.INSTANCE, context.getSource().registryAccess());
+        return context.getSource().holderLookups().createSerializationContext(JsonOps.INSTANCE);
     }
 
     private static int printBeeTemplate(CommandContext<CommandSourceStack> context) {

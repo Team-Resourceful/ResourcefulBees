@@ -7,6 +7,7 @@ import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModMenuTy
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.jetbrains.annotations.NotNull;
@@ -59,10 +60,10 @@ public class CentrifugeMenu extends AbstractModContainerMenu<CentrifugeBlockEnti
 
     @Override
     protected void addMenuSlots() {
-        this.addSlot(new ResourceHandlerSlot(entity.itemResourceHandler(), entity.itemResourceHandler()::set, 0, 26, 11));
+        this.addSlot(new ResourceHandlerSlot(entity.itemResourceHandler(), entity.itemResourceHandler()::set, 0, 26, 11, Slot.Section.INPUT));
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 4; ++j) {
-                this.addSlot(new ResourceHandlerSlot(entity.itemResourceHandler(), entity.itemResourceHandler()::set, 1 + j + i * 4, 62 + j * 18, 11 + i * 18) {
+                this.addSlot(new ResourceHandlerSlot(entity.itemResourceHandler(), entity.itemResourceHandler()::set, 1 + j + i * 4, 62 + j * 18, 11 + i * 18, Slot.Section.RESULT) {
                     @Override
                     public boolean mayPlace(@NonNull ItemStack stack) {
                         return false;

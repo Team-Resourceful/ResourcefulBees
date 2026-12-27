@@ -1,7 +1,6 @@
 package com.teamresourceful.resourcefulbees.datagen.providers.base;
 
 import com.teamresourceful.resourcefulbees.client.data.LangGenerator;
-import com.teamresourceful.resourcefulbees.common.lib.constants.ModConstants;
 import com.teamresourceful.resourcefulbees.common.lib.tools.Translate;
 import com.teamresourceful.resourcefullib.common.fluid.data.FluidData;
 import com.teamresourceful.resourcefullib.common.registry.RegistryEntry;
@@ -27,7 +26,7 @@ public abstract class BaseLanguageProvider extends LanguageProvider {
     private final Class<?>[] miscTranslationsClazz;
 
     protected BaseLanguageProvider(PackOutput output, @Nullable Class<?>... miscTranslationsClazz) {
-        super(output, ModConstants.MOD_ID, "en_us");
+        super(output, "en_us");
         this.miscTranslationsClazz = miscTranslationsClazz;
     }
 

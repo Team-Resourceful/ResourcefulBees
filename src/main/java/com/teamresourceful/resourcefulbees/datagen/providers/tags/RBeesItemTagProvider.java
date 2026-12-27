@@ -1,6 +1,5 @@
 package com.teamresourceful.resourcefulbees.datagen.providers.tags;
 
-import com.teamresourceful.resourcefulbees.common.lib.constants.ModConstants;
 import com.teamresourceful.resourcefulbees.common.lib.tags.ModItemTags;
 import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModItems;
 import com.teamresourceful.resourcefullib.common.registry.HolderRegistryEntry;
@@ -20,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
 public class RBeesItemTagProvider extends ItemTagsProvider {
 
     public RBeesItemTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
-        super(output, provider, ModConstants.MOD_ID);
+        super(output, provider);
     }
 
     @Override
@@ -47,7 +46,7 @@ public class RBeesItemTagProvider extends ItemTagsProvider {
 
         tag(ModItemTags.WAX_STORAGE_BLOCKS).add(ModItems.WAX_BLOCK_ITEM.holder().key());
 
-        tag(Tags.Items.STORAGE_BLOCKS).addTag(ModItemTags.WAX);
+        tag(Tags.BlockItems.STORAGE_BLOCKS.item()).addTag(ModItemTags.WAX);
 
         tag(ModItemTags.HEAT_SOURCES)
                 .add(
@@ -64,7 +63,7 @@ public class RBeesItemTagProvider extends ItemTagsProvider {
                 )
                 .addTag(ItemTags.CANDLES);
 
-        tag(Tags.Items.FLOWERS_TALL).add(ModItems.GOLD_ROSE_BUSH.holder().key());
+        tag(Tags.BlockItems.FLOWERS_TALL.item()).add(ModItems.GOLD_ROSE_BUSH.holder().key());
     }
 
     private void addHiveTags() {

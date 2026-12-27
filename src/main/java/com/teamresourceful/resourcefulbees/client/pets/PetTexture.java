@@ -4,7 +4,8 @@ import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.teamresourceful.resourcefulbees.common.lib.constants.ModConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
@@ -35,8 +36,8 @@ public final class PetTexture {
     private final String texture;
     private final Identifier location;
 
-    @Nullable
-    private DynamicTexture image;
+    private boolean registered;
+    private volatile boolean loading;
 
     public PetTexture(String id, @Nullable String texture) {
         this.id = getIdHash(id, texture);
@@ -68,9 +69,11 @@ public final class PetTexture {
     }
 
     public void checkOrDownload() {
-        if (image != null || texture == null) {
+        if (registered || loading || texture == null) {
             return;
         }
+
+        loading = true;
 
         File cacheFile = new File(
                 Minecraft.getInstance().gameDirectory,
@@ -81,8 +84,7 @@ public final class PetTexture {
     }
 
     private void loadTexture(File file, String url) {
-        Optional<NativeImage> cached =
-                file.isFile() ? loadImage(file) : Optional.empty();
+        Optional<NativeImage> cached = file.isFile() ? loadImage(file) : Optional.empty();
 
         if (cached.isPresent()) {
             register(cached.get());
@@ -123,9 +125,11 @@ public final class PetTexture {
                                 downloadUrl,
                                 e
                         );
+                        loading = false;
                     } finally {
                         if (connection != null) {
                             connection.disconnect();
+                            loading = false;
                         }
                     }
                 })
@@ -135,18 +139,19 @@ public final class PetTexture {
     private void register(NativeImage nativeImage) {
         Minecraft minecraft = Minecraft.getInstance();
 
-        DynamicTexture dynamicTexture =
-                new DynamicTexture(
-                        location::toString,
-                        nativeImage
-                );
+        try (nativeImage) {
+            TextureResources resources = TextureResources.from2dImage(
+                    location::toString,
+                    nativeImage
+            );
 
-        this.image = dynamicTexture;
+            minecraft.getTextureManager().registerProvider(
+                    location,
+                    new ExternalTextureProvider(resources)
+            );
 
-        minecraft.getTextureManager().register(
-                location,
-                dynamicTexture
-        );
+            this.registered = true;
+        }
     }
 
     private static Optional<NativeImage> loadImage(File file) {

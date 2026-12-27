@@ -470,7 +470,7 @@ public class EnderBeeconBlockEntity extends GUISyncedBlockEntity implements Inst
         }
 
         Fluid honey = fluidResource().getFluid();
-        if (honey instanceof CustomHoneyFluid.Still customHoneyFluid) {
+        if (honey instanceof CustomHoneyFluid customHoneyFluid) {
             availableEffects.addAll(customHoneyFluid.getHoneyFluidData().beeconEffects());
         } else {
             availableEffects.add(Pair.of(ModEffects.CALMING.holder(), 10f));
@@ -536,7 +536,7 @@ public class EnderBeeconBlockEntity extends GUISyncedBlockEntity implements Inst
 
         public static final EnumCodec<Target> CODEC = EnumCodec.of(Target.class);
 
-        public static final StreamCodec<ByteBuf, Target> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+        public static final StreamCodec<ByteBuf, Target> STREAM_CODEC = ByteBufCodecs.idMapper(id -> Target.values()[id], Target::ordinal);
 
         public static Target ordinalOf(int ordinal) {
             if (ordinal == 1) {

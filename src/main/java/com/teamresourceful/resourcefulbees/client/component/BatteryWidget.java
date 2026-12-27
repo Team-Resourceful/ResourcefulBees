@@ -2,10 +2,10 @@ package com.teamresourceful.resourcefulbees.client.component;
 
 import com.teamresourceful.resourcefulbees.common.components.BatteryData;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
@@ -33,7 +33,7 @@ public class BatteryWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
         BatteryData batteryData = battery.get();
         int amount = batteryData.energy();
         int capacity = batteryData.capacity();
@@ -41,7 +41,7 @@ public class BatteryWidget extends AbstractWidget {
         if (amount > 0 && capacity > 0) {
             int energyHeight = (int) Math.clamp((long) amount * getHeight() / capacity, 0L, getHeight());
 
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, 256, 256, textureU, textureV + getHeight() - energyHeight, getX(), getY() + getHeight() - energyHeight, getWidth(), energyHeight);
+            graphics.blitSprite(GuiPipeline.TEXTURED, texture, 256, 256, textureU, textureV + getHeight() - energyHeight, getX(), getY() + getHeight() - energyHeight, getWidth(), energyHeight);
         }
 
         if (isHovered()) {

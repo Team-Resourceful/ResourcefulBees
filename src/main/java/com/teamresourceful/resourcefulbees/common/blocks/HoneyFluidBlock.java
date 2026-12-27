@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 public class HoneyFluidBlock extends LiquidBlock {
 
     public HoneyFluidBlock(FluidData data, BlockBehaviour.Properties properties) {
-        super(data.still().get(), properties);
+        super(data.fluid().get(), properties);
         data.setBlock(() -> this);
     }
 }

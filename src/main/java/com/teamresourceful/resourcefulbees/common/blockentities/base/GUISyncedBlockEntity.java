@@ -1,7 +1,7 @@
 package com.teamresourceful.resourcefulbees.common.blockentities.base;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,7 +23,7 @@ public abstract class GUISyncedBlockEntity extends BlockEntity implements Synced
     }
 
     @Override
-    public @NonNull CompoundTag getUpdateTag(HolderLookup.@NonNull Provider registries) {
+    public @NonNull CompoundTag getUpdateTag(HolderGetter.@NonNull Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 

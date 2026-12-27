@@ -6,7 +6,7 @@ import com.teamresourceful.resourcefullib.common.caches.CacheableBiFunction;
 import com.teamresourceful.resourcefullib.common.exceptions.UtilityClassException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -146,7 +146,7 @@ public final class ClientRenderUtils {
 
         var fluidColor = 0xFFFFFFFF;
 
-        if (fluid instanceof CustomHoneyFluid.Still customHoney) {
+        if (fluid instanceof CustomHoneyFluid customHoney) {
             fluidColor = customHoney.color();
         }
 
@@ -178,7 +178,7 @@ public final class ClientRenderUtils {
                  tileY -= tileSize) {
 
                 for (int tileX = x; tileX < right; tileX += tileSize) {
-                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, tileX, tileY, tileSize, tileSize, color);
+                    graphics.blitSprite(GuiPipeline.TEXTURED, sprite, tileX, tileY, tileSize, tileSize, color);
                 }
             }
         } finally {

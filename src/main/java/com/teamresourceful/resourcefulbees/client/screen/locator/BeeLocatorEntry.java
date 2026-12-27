@@ -47,7 +47,7 @@ public class BeeLocatorEntry extends ObjectSelectionList.Entry<BeeLocatorEntry> 
     }
 
     @Override
-    public void extractContent(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+    public void extractContent(@NonNull GuiGraphicsExtractor graphics, boolean hovered) {
         Minecraft minecraft = Minecraft.getInstance();
 
         int x = getContentX();

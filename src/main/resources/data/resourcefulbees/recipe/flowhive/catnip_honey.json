@@ -4,7 +4,7 @@
         "resourcefulbees:kitten_bee"
     ],
     "fluid": {
-        "id": "resourcefulbees:catnip_honey_fluid_source",
+        "id": "resourcefulbees:catnip_honey_fluid",
         "amount": 50
     }
 }

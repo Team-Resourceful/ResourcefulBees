@@ -5,11 +5,12 @@ import com.teamresourceful.resourcefulbees.common.blockentities.CentrifugeBlockE
 import com.teamresourceful.resourcefulbees.common.lib.constants.ModIdentifier;
 import com.teamresourceful.resourcefulbees.common.menus.CentrifugeMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import org.jspecify.annotations.NonNull;
 
 public class CentrifugeScreen extends AbstractContainerScreen<CentrifugeMenu> {
 
@@ -32,12 +33,12 @@ public class CentrifugeScreen extends AbstractContainerScreen<CentrifugeMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         if (tileEntity != null) {
             int i = this.leftPos;
             int j = this.topPos;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TEXTURE, 256, 256, 0, 0, i, j, this.imageWidth, this.imageHeight);
+            graphics.blitSprite(GuiPipeline.TEXTURED, TEXTURE, 256, 256, 0, 0, i, j, this.imageWidth, this.imageHeight);
         }
     }
 

@@ -23,13 +23,18 @@ on:
         required: true
         type: string
         default: "0"
+
+permissions:
+  contents: write
+
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          token: ${{ secrets.TEAM_RESOURCEFUL_BOT }}
+          token: ${{ github.token }}
+          persist-credentials: true
 
       - name: Set up Java
         uses: actions/setup-java@v6
@@ -81,7 +86,7 @@ jobs:
           modrinth-token: ${{ secrets.MODRINTH_API_KEY }}
 
           github-tag: "v${{ steps.version.outputs.version }}-neoforge"
-          github-token: ${{ secrets.TEAM_RESOURCEFUL_BOT }}
+          github-token: ${{ github.token }}
 
           files: ./build/libs/!(*-@(dev|sources|dev-shadow)).jar
           name: "[NeoForge] Resourceful Bees ${{ steps.version.outputs.version }}"

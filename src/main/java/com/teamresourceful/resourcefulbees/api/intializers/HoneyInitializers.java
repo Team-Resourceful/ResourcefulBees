@@ -35,7 +35,7 @@ public final class HoneyInitializers {
 
     @FunctionalInterface
     public interface HoneyFluidDataInitializer {
-        HoneyFluidData create(Identifier id, HoneyRenderData renderData, HoneyFluidAttributesData attributes, LazyHolder<Fluid> still, LazyHolder<Fluid> flowing, LazyHolder<Item> bucket, LazyHolder<Block> block, BeekeeperTradeData tradeData, Set<Pair<Holder<MobEffect>, Float>> beeconEffects);
+        HoneyFluidData create(Identifier id, HoneyRenderData renderData, HoneyFluidAttributesData attributes, LazyHolder<Fluid> still, LazyHolder<Item> bucket, LazyHolder<Block> block, BeekeeperTradeData tradeData, Set<Pair<Holder<MobEffect>, Float>> beeconEffects);
     }
 
     @FunctionalInterface
@@ -45,7 +45,7 @@ public final class HoneyInitializers {
 
     @FunctionalInterface
     public interface HoneyAttributesInitializer {
-        HoneyFluidAttributesData create(int lightLevel, int density, int temperature, int viscosity, float fallDistanceModifier, double motionScale, boolean canPushEntities, boolean canSwimIn, boolean canDrownIn, boolean canExtinguish, boolean canConvertToSource, boolean supportsBoating, boolean canHydrate, Rarity rarity, LazyHolder<SoundEvent> bucketFill, LazyHolder<SoundEvent> bucketEmpty);
+        HoneyFluidAttributesData create(int lightLevel, float fallDistanceModifier, boolean canDrownIn, boolean canExtinguish, boolean canConvertToSource, boolean supportsBoating, boolean canHydrate, Rarity rarity, LazyHolder<SoundEvent> bucketFill, LazyHolder<SoundEvent> bucketEmpty, LazyHolder<SoundEvent> extinguishSound);
     }
 
     @FunctionalInterface

@@ -216,7 +216,7 @@ public class RecipeCommand {
                 .resolve("recipe")
                 .resolve("breeder");
 
-        RegistryOps<JsonElement> registryOps = RegistryOps.create(JsonOps.INSTANCE, context.getSource().registryAccess());
+        RegistryOps<JsonElement> registryOps = context.getSource().holderLookups().createSerializationContext(JsonOps.INSTANCE);
 
         ResourcefulBeesAPI.getRegistry()
                 .getBeeRegistry()
@@ -254,7 +254,7 @@ public class RecipeCommand {
                 .resolve("recipe")
                 .resolve("solidification");
 
-        RegistryOps<JsonElement> registryOps = RegistryOps.create(JsonOps.INSTANCE, context.getSource().registryAccess());
+        RegistryOps<JsonElement> registryOps = context.getSource().holderLookups().createSerializationContext(JsonOps.INSTANCE);
 
         HoneyRegistry.getRegistry()
                 .getStreamOfHoney()
@@ -262,7 +262,7 @@ public class RecipeCommand {
                     HoneyFluidData fluidData = honey.getFluidData();
                     HoneyBlockData blockData = honey.getBlockData();
 
-                    var fluid = fluidData.stillFluid().get();
+                    var fluid = fluidData.fluid().get();
                     Item result = blockData.blockItem().get();
 
                     if (result == Items.AIR) {

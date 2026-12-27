@@ -68,13 +68,7 @@ public class ColonyControllerMenu extends AbstractModContainerMenu<ColonyControl
     }
 
     private void addUpgradeSlot(int index, int x, int y, Upgrade.Type type) {
-        this.addSlot(new ResourceHandlerSlot(
-                getEntity().getUpgradeInventory(),
-                getEntity().getUpgradeInventory()::set,
-                index,
-                x,
-                y
-        ) {
+        this.addSlot(new ResourceHandlerSlot(getEntity().getUpgradeInventory(), getEntity().getUpgradeInventory()::set, index, x, y, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(@NonNull ItemStack stack) {
                 Upgrade upgrade = stack.get(ModDataComponents.UPGRADE);
@@ -135,7 +129,7 @@ public class ColonyControllerMenu extends AbstractModContainerMenu<ColonyControl
     protected void addPlayerInvSlots() {
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                this.addSlot(new Slot(inv, j + i * 9 + 9, getPlayerInvXOffset() + j * 18, getPlayerInvYOffset() + i * 18) {
+                this.addSlot(new Slot(inv, j + i * 9 + 9, getPlayerInvXOffset() + j * 18, getPlayerInvYOffset() + i * 18, Slot.Section.INVENTORY) {
                     @Override
                     public boolean isActive() {
                         return ColonyControllerMenu.this.isInventoryVisible();
@@ -145,7 +139,7 @@ public class ColonyControllerMenu extends AbstractModContainerMenu<ColonyControl
         }
 
         for (int k = 0; k < 9; k++) {
-            this.addSlot(new Slot(inv, k, getPlayerInvXOffset() + k * 18, getPlayerInvYOffset() + 58) {
+            this.addSlot(new Slot(inv, k, getPlayerInvXOffset() + k * 18, getPlayerInvYOffset() + 58, Slot.Section.HOTBAR) {
                 @Override
                 public boolean isActive() {
                     return ColonyControllerMenu.this.isInventoryVisible();

@@ -4,9 +4,11 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public record BeeHasNectarCondition() implements LootItemCondition {
 
@@ -24,5 +26,15 @@ public record BeeHasNectarCondition() implements LootItemCondition {
     @Override
     public @NonNull MapCodec<? extends LootItemCondition> codec() {
         return CODEC;
+    }
+
+    @Override
+    public @Nullable Boolean constantValue(@NonNull ConstantConditionEvaluationContext context) {
+        return null;
+    }
+
+    @Override
+    public void validate(@NonNull ValidationContext context) {
+
     }
 }

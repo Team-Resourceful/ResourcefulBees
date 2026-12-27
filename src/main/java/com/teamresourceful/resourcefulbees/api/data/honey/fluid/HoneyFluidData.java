@@ -21,9 +21,7 @@ public interface HoneyFluidData extends HoneyData<HoneyFluidData> {
 
     HoneyFluidAttributesData fluidAttributesData();
 
-    LazyHolder<Fluid> stillFluid();
-
-    LazyHolder<Fluid> flowingFluid();
+    LazyHolder<Fluid> fluid();
 
     LazyHolder<Item> fluidBucket();
 

@@ -58,8 +58,8 @@ public class BeeLocatorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         Component title = Component.translatable(BeeLocatorTranslations.SELECTED, getSelected().map(BeeLocatorEntry::getDisplayName).orElse(BeeLocatorTranslations.NONE));
         graphics.centeredText(this.font, title, this.width / 2, 11, 0xFFFFFFFF);

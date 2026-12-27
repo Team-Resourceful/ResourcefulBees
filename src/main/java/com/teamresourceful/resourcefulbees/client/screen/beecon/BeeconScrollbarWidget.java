@@ -1,10 +1,10 @@
 package com.teamresourceful.resourcefulbees.client.screen.beecon;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -79,11 +79,11 @@ public class BeeconScrollbarWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
         if (!visible || maxScrollSupplier.getAsDouble() <= 0.0) {
             return;
         }
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, TEXTURE_SIZE, TEXTURE_SIZE, spriteU, spriteV, getX(), getThumbY(), getWidth(), thumbHeight);
+        graphics.blitSprite(GuiPipeline.TEXTURED, texture, TEXTURE_SIZE, TEXTURE_SIZE, spriteU, spriteV, getX(), getThumbY(), getWidth(), thumbHeight);
     }
 
     @Override

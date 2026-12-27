@@ -1,6 +1,5 @@
 package com.teamresourceful.resourcefulbees.datagen.providers.tags;
 
-import com.teamresourceful.resourcefulbees.common.lib.constants.ModConstants;
 import com.teamresourceful.resourcefulbees.common.lib.tags.ModBlockTags;
 import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModBlocks;
 import com.teamresourceful.resourcefullib.common.registry.RegistryEntry;
@@ -22,7 +21,7 @@ import java.util.concurrent.CompletableFuture;
 public class RBeesBlockTagProvider extends BlockTagsProvider {
 
     public RBeesBlockTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, ModConstants.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override
@@ -30,7 +29,8 @@ public class RBeesBlockTagProvider extends BlockTagsProvider {
         tag(ModBlockTags.HONEYCOMB).add(blockKey(Blocks.HONEYCOMB_BLOCK));
         tag(ModBlockTags.WAX).add(blockKey(ModBlocks.WAX_BLOCK));
         tag(ModBlockTags.MUSHROOM).add(blockKey(Blocks.RED_MUSHROOM), blockKey(Blocks.BROWN_MUSHROOM));
-        tag(Tags.Blocks.STORAGE_BLOCKS).addTag(ModBlockTags.WAX);
+        tag(Tags.BlockItems.STORAGE_BLOCKS.block()).addTag(ModBlockTags.WAX);
+        tag(Tags.BlockItems.FLOWERS_TALL.block()).add(ModBlocks.GOLD_ROSE_BUSH.holder().key());
 
         TagAppender<Block> hiveBuilder = tag(BlockTags.BEEHIVES);
         ModBlocks.HIVES.getEntries()
@@ -113,17 +113,17 @@ public class RBeesBlockTagProvider extends BlockTagsProvider {
                         BlockTags.BASE_STONE_NETHER
                         )
                 .addTags(
-                        Tags.Blocks.COBBLESTONES,
-                        Tags.Blocks.GLASS_BLOCKS,
-                        Tags.Blocks.GRAVELS,
-                        Tags.Blocks.NATURAL_LOGS,
-                        Tags.Blocks.NATURAL_WOODS,
-                        Tags.Blocks.STONES,
-                        Tags.Blocks.END_STONES,
-                        Tags.Blocks.NETHERRACKS,
-                        Tags.Blocks.SANDS,
-                        Tags.Blocks.OBSIDIANS,
-                        Tags.Blocks.ORES
+                        Tags.BlockItems.COBBLESTONES.block(),
+                        Tags.BlockItems.GLASS_BLOCKS.block(),
+                        Tags.BlockItems.GRAVELS.block(),
+                        Tags.BlockItems.NATURAL_LOGS.block(),
+                        Tags.BlockItems.NATURAL_WOODS.block(),
+                        Tags.BlockItems.STONES.block(),
+                        Tags.BlockItems.END_STONES.block(),
+                        Tags.BlockItems.NETHERRACKS.block(),
+                        Tags.BlockItems.SANDS.block(),
+                        Tags.BlockItems.OBSIDIANS.block(),
+                        Tags.BlockItems.ORES.block()
                 )
                 .add(
                         blockKey(Blocks.SOUL_SAND),

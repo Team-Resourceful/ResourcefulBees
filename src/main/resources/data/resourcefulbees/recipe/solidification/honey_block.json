@@ -1,7 +1,7 @@
 {
   "type": "resourcefulbees:solidification",
   "fluid": {
-    "ingredient":  "resourcefulbees:honey_fluid_source",
+    "ingredient":  "resourcefulbees:honey_fluid",
     "amount": 1000
   },
   "result": { "id": "minecraft:honey_block" }

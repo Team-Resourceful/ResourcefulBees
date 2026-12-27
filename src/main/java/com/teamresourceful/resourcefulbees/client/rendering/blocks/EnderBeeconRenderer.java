@@ -48,7 +48,7 @@ public class EnderBeeconRenderer implements BlockEntityRenderer<EnderBeeconBlock
         renderState.hasFluid = true;
         renderState.fluidHeight = (float) fluid.amount() / TANK_CAPACITY;
 
-        if (fluid.getFluid() instanceof CustomHoneyFluid.Still customHoney) {
+        if (fluid.getFluid() instanceof CustomHoneyFluid customHoney) {
             renderState.fluidColor = customHoney.color();
         }
 

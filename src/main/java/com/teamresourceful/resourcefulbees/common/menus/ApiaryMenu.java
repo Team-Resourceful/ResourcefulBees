@@ -12,6 +12,7 @@ import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModMenuTy
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.jetbrains.annotations.NotNull;
@@ -32,7 +33,7 @@ public class ApiaryMenu extends AbstractModContainerMenu<ApiaryBlockEntity> {
     @Override
     protected void addMenuSlots() {
         //upgrade slot
-        this.addSlot(new ResourceHandlerSlot(entity.resourceHandler(), entity.resourceHandler()::set, 0, 5, 5) {
+        this.addSlot(new ResourceHandlerSlot(entity.resourceHandler(), entity.resourceHandler()::set, 0, 5, 5, Slot.Section.CONTAINER) {
             @Override
             public int getMaxStackSize(@NonNull ItemStack stack) {
                 return 1;
@@ -46,7 +47,7 @@ public class ApiaryMenu extends AbstractModContainerMenu<ApiaryBlockEntity> {
         //output slots
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {
-                this.addSlot(new ResourceHandlerSlot(entity.resourceHandler(), entity.resourceHandler()::set, 1+j + i * 9, 56 + j * 18, 18 + i * 18) {
+                this.addSlot(new ResourceHandlerSlot(entity.resourceHandler(), entity.resourceHandler()::set, 1+j + i * 9, 56 + j * 18, 18 + i * 18, Slot.Section.RESULT) {
                     @Override
                     public boolean mayPlace(@NonNull ItemStack stack) {
                         return false;

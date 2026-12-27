@@ -70,12 +70,7 @@ public final class BeeBreedRow extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(
-            @NonNull GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float partialTick
-    ) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
         int parent1Center = getX() + getWidth() / 6;
         int parent2Center = getX() + getWidth() * 3 / 6;
         int childCenter = getX() + getWidth() * 5 / 6;
@@ -93,12 +88,12 @@ public final class BeeBreedRow extends AbstractWidget {
 
         drawCenteredText(graphics, Component.literal(Math.round(family.chance() * 100.0) + "%"), childCenter, getY() + PREVIEW_SIZE + 2);
 
-        if (isOverPreview(mouseX, mouseY, parent1Center)) {
-            graphics.setTooltipForNextFrame(parent1Data.displayName(), mouseX, mouseY);
-        } else if (isOverPreview(mouseX, mouseY, parent2Center)) {
-            graphics.setTooltipForNextFrame(parent2Data.displayName(), mouseX, mouseY);
-        } else if (isOverPreview(mouseX, mouseY, childCenter)) {
-            graphics.setTooltipForNextFrame(childData.displayName(), mouseX, mouseY);
+        if (isOverPreview(graphics.mouseX(), graphics.mouseY(), parent1Center)) {
+            graphics.setTooltipForNextFrame(parent1Data.displayName(), graphics.mouseX(), graphics.mouseY());
+        } else if (isOverPreview(graphics.mouseX(), graphics.mouseY(), parent2Center)) {
+            graphics.setTooltipForNextFrame(parent2Data.displayName(), graphics.mouseX(), graphics.mouseY());
+        } else if (isOverPreview(graphics.mouseX(), graphics.mouseY(), childCenter)) {
+            graphics.setTooltipForNextFrame(childData.displayName(), graphics.mouseX(), graphics.mouseY());
         }
     }
 

@@ -11,7 +11,7 @@
     {
       "chance": 0.01,
       "pool": [
-        {"fluid": { "id": "resourcefulbees:catnip_honey_fluid_source", "amount": 250 }}
+        {"fluid": { "id": "resourcefulbees:catnip_honey_fluid", "amount": 250 }}
       ]
     }
   ],

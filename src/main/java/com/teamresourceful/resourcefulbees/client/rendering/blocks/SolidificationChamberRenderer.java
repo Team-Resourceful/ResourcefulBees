@@ -48,7 +48,7 @@ public class SolidificationChamberRenderer implements BlockEntityRenderer<
         renderState.hasFluid = true;
         renderState.fluidHeight = fluid.amount() / TANK_CAPACITY;
 
-        if (fluid.getFluid() instanceof CustomHoneyFluid.Still customHoney) {
+        if (fluid.getFluid() instanceof CustomHoneyFluid customHoney) {
             renderState.fluidColor = customHoney.color();
         }
 

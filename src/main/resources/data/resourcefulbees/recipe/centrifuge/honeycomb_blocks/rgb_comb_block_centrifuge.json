@@ -68,7 +68,7 @@
   "fluidOutputs": [
     {
       "pool": [
-        {"fluid": { "id": "resourcefulbees:rainbow_honey_fluid_source", "amount": 1000 }}
+        {"fluid": { "id": "resourcefulbees:rainbow_honey_fluid", "amount": 1000 }}
       ]
     }
   ],

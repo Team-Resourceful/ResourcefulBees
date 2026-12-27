@@ -13,18 +13,11 @@ import com.teamresourceful.resourcefulbees.datagen.providers.tags.RBeesBlockTagP
 import com.teamresourceful.resourcefulbees.datagen.providers.tags.RBeesFluidTagProvider;
 import com.teamresourceful.resourcefulbees.datagen.providers.tags.RBeesItemTagProvider;
 import com.teamresourceful.resourcefullib.common.exceptions.UtilityClassException;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
-import net.minecraft.data.recipes.RecipeProvider;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
-
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 
 @EventBusSubscriber
 public final class RBeesDataGenerator {
@@ -36,28 +29,23 @@ public final class RBeesDataGenerator {
     @SubscribeEvent
     public static void gatherData(GatherDataEvent.Client event) {
         ModConstants.LOGGER.info("Data Generator Loaded!");
-        DataGenerator generator = event.getGenerator();
-        CompletableFuture<HolderLookup.Provider> provider = event.getReloadableLookupProvider();
-        PackOutput output = generator.getPackOutput();
 
-        event.addProvider(new RBeesModelProvider(output));
-        event.addProvider(new RBeesFluidTagProvider(output, provider));
-        event.addProvider(new RBeesBlockTagProvider(output, provider));
-        event.addProvider(new BeekeeperTradeProvider(output, provider));
-        event.addProvider(new RBeesLanguageProvider(output));
-        event.addProvider(new RBeesItemTagProvider(output, provider));
-        event.addProvider(new RBeesDataMapProvider(output, provider));
+        event.addProvider(RBeesModelProvider::new);
+        event.addProvider(RBeesFluidTagProvider::new);
+        event.addProvider(RBeesBlockTagProvider::new);
+        event.addProvider(BeekeeperTradeProvider::new);
+        event.addProvider(RBeesLanguageProvider::new);
+        event.addProvider(RBeesItemTagProvider::new);
+        event.addProvider(RBeesDataMapProvider::new);
+    }
 
-        RegistrySetBuilder registryBuilder = new RegistrySetBuilder()
-                .add(RecipeProvider.asBootstrap(RBeesRecipeProvider::new))
+    @SubscribeEvent
+    public static void gatherRegistries(GatherDataRegistryEntriesEvent event) {
+        event.gatherFor(ModConstants.MOD_ID, "minecraft")
+                .recipe(RBeesRecipeProvider::new)
                 .add(Registries.LOOT_TABLE, new RBeesLootTableProvider())
                 .add(Registries.CONTEXT_INT_PROVIDER, ModFuels::bootstrap);
 
-        event.createReloadableRegistryObjects(registryBuilder, Set.of(ModConstants.MOD_ID, "minecraft"));
-
-        RegistrySetBuilder builder = new RegistrySetBuilder()
-                .add(Registries.DECORATED_POT_PATTERN, ModDecoratedPotPatterns::bootstrap);
-
-        event.createWorldRegistryObjects(builder, Set.of(ModConstants.MOD_ID));
+        event.add(Registries.DECORATED_POT_PATTERN, ModDecoratedPotPatterns::bootstrap);
     }
 }

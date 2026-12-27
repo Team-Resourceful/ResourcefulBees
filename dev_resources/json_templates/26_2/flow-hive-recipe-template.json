@@ -5,7 +5,7 @@
     "resourcefulbees:ruby_bee"
   ],
   "fluid": {
-    "id": "resourcefulbees:ruby_honey_fluid_source",
+    "id": "resourcefulbees:ruby_honey_fluid",
     "amount": 1000,
     "components": {}
   }

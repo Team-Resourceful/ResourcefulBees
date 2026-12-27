@@ -30,15 +30,14 @@ public record CustomHoneyFluidData(
         Identifier id,
         HoneyRenderData renderData,
         HoneyFluidAttributesData fluidAttributesData,
-        LazyHolder<Fluid> stillFluid,
-        LazyHolder<Fluid> flowingFluid,
+        LazyHolder<Fluid> fluid,
         LazyHolder<Item> fluidBucket,
         LazyHolder<Block> fluidBlock,
         BeekeeperTradeData tradeData,
         Set<Pair<Holder<MobEffect>, Float>> beeconEffects
 ) implements HoneyFluidData {
 
-    private static final HoneyFluidData DEFAULT = new CustomHoneyFluidData(ModIdentifier.of("fake"), CustomHoneyRenderData.DEFAULT, CustomHoneyFluidAttributesData.DEFAULT, LazyHolder.of(BuiltInRegistries.FLUID, Fluids.EMPTY), LazyHolder.of(BuiltInRegistries.FLUID, Fluids.EMPTY), LazyHolder.of(BuiltInRegistries.ITEM, Items.AIR), LazyHolder.of(BuiltInRegistries.BLOCK, Blocks.AIR), TradeData.DEFAULT, new HashSet<>());
+    private static final HoneyFluidData DEFAULT = new CustomHoneyFluidData(ModIdentifier.of("fake"), CustomHoneyRenderData.DEFAULT, CustomHoneyFluidAttributesData.DEFAULT, LazyHolder.of(BuiltInRegistries.FLUID, Fluids.EMPTY), LazyHolder.of(BuiltInRegistries.ITEM, Items.AIR), LazyHolder.of(BuiltInRegistries.BLOCK, Blocks.AIR), TradeData.DEFAULT, new HashSet<>());
 
     private static final Codec<Pair<Holder<MobEffect>, Float>> BEECON_EFFECT_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             MobEffect.CODEC.fieldOf("effect").forGetter(Pair::getFirst),
@@ -72,11 +71,7 @@ public record CustomHoneyFluidData(
                         attributes,
                         LazyHolder.of(
                                 BuiltInRegistries.FLUID,
-                                honeyId.withSuffix("_honey_fluid_source")
-                        ),
-                        LazyHolder.of(
-                                BuiltInRegistries.FLUID,
-                                honeyId.withSuffix("_honey_fluid_flowing")
+                                honeyId.withSuffix("_honey_fluid")
                         ),
                         LazyHolder.of(
                                 BuiltInRegistries.ITEM,

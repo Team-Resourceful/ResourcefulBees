@@ -4,11 +4,11 @@ import com.teamresourceful.resourcefulbees.client.util.BeepediaScreenUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
@@ -28,11 +28,11 @@ public final class TraitImmunityRow extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
         Font font = Minecraft.getInstance().font;
         Identifier sprite = BeepediaScreenUtil.getMobEffectSprite(effect);
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, getX() + 1, getY() + 1, EFFECT_SIZE, EFFECT_SIZE);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, getX() + 1, getY() + 1, EFFECT_SIZE, EFFECT_SIZE);
         graphics.text(font, effect.getDisplayName(), getX() + 24, getY() + 5, 0xFFFFFFFF);
     }
 

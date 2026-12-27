@@ -1,7 +1,6 @@
 package com.teamresourceful.resourcefulbees.datagen.providers;
 
 import com.teamresourceful.resourcefulbees.client.tints.PollenTintSource;
-import com.teamresourceful.resourcefulbees.common.lib.constants.ModConstants;
 import com.teamresourceful.resourcefulbees.common.lib.constants.ModIdentifier;
 import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModBlocks;
 import com.teamresourceful.resourcefulbees.common.registries.minecraft.ModItems;
@@ -31,7 +30,7 @@ import java.util.stream.Stream;
 
 public class RBeesModelProvider extends ModelProvider {
     public RBeesModelProvider(PackOutput output) {
-        super(output, ModConstants.MOD_ID);
+        super(output);
     }
 
     private static final TextureSlot APIARY_TEXTURE =

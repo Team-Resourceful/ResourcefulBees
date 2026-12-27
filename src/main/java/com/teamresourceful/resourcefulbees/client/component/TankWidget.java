@@ -40,7 +40,7 @@ public class TankWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
         TankData data = getSelectedTank();
         
         ClientRenderUtils.drawTank(graphics, data, getX(), getY(), getWidth(), getHeight());

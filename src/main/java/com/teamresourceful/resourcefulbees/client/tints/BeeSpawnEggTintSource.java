@@ -6,7 +6,7 @@ import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -16,7 +16,7 @@ public record BeeSpawnEggTintSource() implements ItemTintSource {
 
     @Override
     public int calculate(@NonNull ItemStack itemStack, @Nullable ClientLevel level, @Nullable LivingEntity owner) {
-        if (SpawnEggItem.getType(itemStack) instanceof CustomBeeEntityType<?> customBeeEntityType) {
+        if (TypedEntityData.getType(itemStack) instanceof CustomBeeEntityType<?> customBeeEntityType) {
             return customBeeEntityType.getData().getRenderData().colorData().spawnEgg().getOpaqueValue();
         }
         return 0xffffffff;

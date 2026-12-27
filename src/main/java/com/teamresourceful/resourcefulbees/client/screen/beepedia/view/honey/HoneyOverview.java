@@ -81,43 +81,13 @@ public final class HoneyOverview {
         layout.withChild(BeepediaScreenUtil.sectionTitle("Fluid"));
 
         layout.withChild(BeepediaScreenUtil.property(
-                Component.literal("Density"),
-                Integer.toString(attributes.density())
-        ));
-
-        layout.withChild(BeepediaScreenUtil.property(
-                Component.literal("Viscosity"),
-                Integer.toString(attributes.viscosity())
-        ));
-
-        layout.withChild(BeepediaScreenUtil.property(
-                Component.literal("Temperature"),
-                Integer.toString(attributes.temperature())
-        ));
-
-        layout.withChild(BeepediaScreenUtil.property(
                 Component.literal("Light Level"),
                 Integer.toString(attributes.lightLevel())
         ));
 
         layout.withChild(BeepediaScreenUtil.property(
-                Component.literal("Motion Scale"),
-                BeepediaScreenUtil.formatDouble(attributes.motionScale())
-        ));
-
-        layout.withChild(BeepediaScreenUtil.property(
                 Component.literal("Fall Distance Modifier"),
                 BeepediaScreenUtil.formatFloat(attributes.fallDistanceModifier())
-        ));
-
-        layout.withChild(BeepediaScreenUtil.property(
-                Component.literal("Pushes Entities"),
-                BeepediaScreenUtil.yesNo(attributes.canPushEntities())
-        ));
-
-        layout.withChild(BeepediaScreenUtil.property(
-                Component.literal("Swimmable"),
-                BeepediaScreenUtil.yesNo(attributes.canSwimIn())
         ));
 
         layout.withChild(BeepediaScreenUtil.property(
@@ -141,7 +111,7 @@ public final class HoneyOverview {
         ));
 
         layout.withChild(BeepediaScreenUtil.property(
-                Component.literal("Hydrates Farmland"),
+                Component.literal("Hydrates Blocks"),
                 BeepediaScreenUtil.yesNo(attributes.canHydrate())
         ));
     }

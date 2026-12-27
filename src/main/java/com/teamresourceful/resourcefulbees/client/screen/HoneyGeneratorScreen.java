@@ -7,12 +7,12 @@ import com.teamresourceful.resourcefulbees.common.lib.constants.ModIdentifier;
 import com.teamresourceful.resourcefulbees.common.lib.constants.translations.GuiTranslations;
 import com.teamresourceful.resourcefulbees.common.menus.HoneyGeneratorMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jspecify.annotations.NonNull;
 
@@ -33,14 +33,14 @@ public class HoneyGeneratorScreen extends AbstractContainerScreen<HoneyGenerator
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, 256, 256, 0, 0, leftPos, topPos, imageWidth, imageHeight);
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, 256, 256, 0, 0, leftPos, topPos, imageWidth, imageHeight);
     }
 
     @Override
-    protected void extractLabels(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    protected void extractLabels(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
 
         FluidStack fluid = menu.getEntity().tankData().fluid();
 
@@ -50,39 +50,39 @@ public class HoneyGeneratorScreen extends AbstractContainerScreen<HoneyGenerator
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
-        Slot slot = getHoveredSlot();
+        SlotWidget slot = getHoveredSlot();
 
-        if (slot != null && !slot.hasItem()) {
-            switch (slot.index) {
+        if (slot != null && !slot.slot().hasItem()) {
+            switch (slot.slot().index) {
                 case HoneyGeneratorBlockEntity.TANK_CAP_UPGRADE_SLOT ->
                         graphics.setTooltipForNextFrame(
                                 Component.literal("Tank Capacity Upgrade"),
-                                mouseX,
-                                mouseY
+                                graphics.mouseX(),
+                                graphics.mouseY()
                         );
 
                 case HoneyGeneratorBlockEntity.ENERGY_CAP_UPGRADE_SLOT ->
                         graphics.setTooltipForNextFrame(
                                 Component.literal("Energy Capacity Upgrade"),
-                                mouseX,
-                                mouseY
+                                graphics.mouseX(),
+                                graphics.mouseY()
                         );
 
                 case HoneyGeneratorBlockEntity.ENERGY_XFER_UPGRADE_SLOT ->
                         graphics.setTooltipForNextFrame(
                                 Component.literal("Energy Transfer Upgrade"),
-                                mouseX,
-                                mouseY
+                                graphics.mouseX(),
+                                graphics.mouseY()
                         );
 
                 case HoneyGeneratorBlockEntity.ENERGY_FILL_UPGRADE_SLOT ->
                         graphics.setTooltipForNextFrame(
                                 Component.literal("Energy Generation Upgrade"),
-                                mouseX,
-                                mouseY
+                                graphics.mouseX(),
+                                graphics.mouseY()
                         );
             }
         }
