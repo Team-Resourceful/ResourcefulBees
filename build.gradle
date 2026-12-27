@@ -22,7 +22,7 @@ group = mod_group_id
 
 repositories {
     // Add here additional repositories if required by some of the dependencies below.
-    mavenLocal()
+    // mavenLocal()
     maven { url = "https://maven.teamresourceful.com/repository/maven-public/" }
     maven { url = "https://cursemaven.com" }
 }
