@@ -154,9 +154,9 @@ dependencies {
 // A missing property will result in an error. Properties are expanded using ${} Groovy notation.
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [
-            minecraft_version      : libs.versions.minecraft,
+            minecraft_version      : libs.versions.minecraft.get(),
             minecraft_version_range: minecraft_version_range,
-            neo_version            : libs.versions.neoforge,
+            neo_version            : libs.versions.neoforge.get(),
             loader_version_range   : loader_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
@@ -266,17 +266,17 @@ resourcefulGradle {
             source = file("dev_resources/project_templates/README.md.template")
             injectedValues = [
                     "version"            : libs.versions.mod.version.get(),
-                    "mc_version"         : libs.versions.minecraft,
-                    "gecko_forge_version": libs.versions.geckolib,
-                    "rlib_version"       : libs.versions.rlib,
-                    "rconfig_version"    : libs.versions.rconfig
+                    "mc_version"         : libs.versions.minecraft.get(),
+                    "gecko_forge_version": libs.versions.geckolib.get(),
+                    "rlib_version"       : libs.versions.rlib.get(),
+                    "rconfig_version"    : libs.versions.rconfig.get()
             ]
         }
         discordEmbed {
             injectedValues = [
                     "version"      : libs.versions.mod.version.get(),
-                    "mc_version"   : libs.versions.minecraft,
-                    "forge_version": libs.versions.neoforge
+                    "mc_version"   : libs.versions.minecraft.get(),
+                    "forge_version": libs.versions.neoforge.get()
             ]
 
             def template = nightly.toBoolean() ? "nightly_embed.json.template" : "release_embed.json.template"
