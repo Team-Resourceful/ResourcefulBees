@@ -9,10 +9,12 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.world.level.Level;
 
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.IntFunction;
 
 public record CourierRouteEndpointEdit(
         ResourceKey<Level> dimension,
@@ -53,6 +55,12 @@ public record CourierRouteEndpointEdit(
                     .forGetter(CourierRouteEndpointEdit::endpointType)
     ).apply(instance, CourierRouteEndpointEdit::new));
 
+    private static final IntFunction<EndpointType> BY_ID = ByIdMap.continuous(
+            EndpointType::ordinal,
+            EndpointType.values(),
+            ByIdMap.OutOfBoundsStrategy.CLAMP
+    );
+
     public static final StreamCodec<RegistryFriendlyByteBuf, CourierRouteEndpointEdit> STREAM_CODEC = StreamCodec.composite(
             ResourceKey.streamCodec(Registries.DIMENSION),
             CourierRouteEndpointEdit::dimension,
@@ -62,11 +70,9 @@ public record CourierRouteEndpointEdit(
             CourierRouteEndpointEdit::colonyId,
             UUIDUtil.STREAM_CODEC,
             CourierRouteEndpointEdit::routeId,
-            ByteBufCodecs.idMapper(
-                    index -> EndpointType.values()[index],
-                    EndpointType::ordinal
-            ),
+            ByteBufCodecs.idMapper(BY_ID, EndpointType::ordinal),
             CourierRouteEndpointEdit::endpointType,
             CourierRouteEndpointEdit::new
     );
+
 }

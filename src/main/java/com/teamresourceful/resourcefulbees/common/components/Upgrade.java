@@ -53,20 +53,18 @@ public record Upgrade(Type type) {
         COLONY_ROUTES,
         COLONY_BEES;
 
-        private static final IntFunction<Type> BY_ID =
-                ByIdMap.continuous(
-                        Type::ordinal,
-                        values(),
-                        ByIdMap.OutOfBoundsStrategy.ZERO
-                );
+        private static final IntFunction<Type> BY_ID = ByIdMap.continuous(
+                Type::ordinal,
+                values(),
+                ByIdMap.OutOfBoundsStrategy.CLAMP
+        );
 
         private static final Codec<Type> CODEC = EnumCodec.of(Type.class);
 
-        private static final StreamCodec<ByteBuf, Type> STREAM_CODEC =
-                ByteBufCodecs.idMapper(
-                        BY_ID,
-                        Type::ordinal
-                );
+        private static final StreamCodec<ByteBuf, Type> STREAM_CODEC = ByteBufCodecs.idMapper(
+                BY_ID,
+                Type::ordinal
+        );
 
         private boolean isType(Type type) {
             return this == type;

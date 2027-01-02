@@ -36,6 +36,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -62,6 +63,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
 import java.util.*;
+import java.util.function.IntFunction;
 
 public class EnderBeeconBlockEntity extends GUISyncedBlockEntity implements InstanceBlockEntityTicker, ContentMenuProvider<PositionContent> {
 
@@ -536,7 +538,13 @@ public class EnderBeeconBlockEntity extends GUISyncedBlockEntity implements Inst
 
         public static final EnumCodec<Target> CODEC = EnumCodec.of(Target.class);
 
-        public static final StreamCodec<ByteBuf, Target> STREAM_CODEC = ByteBufCodecs.idMapper(id -> Target.values()[id], Target::ordinal);
+        private static final IntFunction<Target> BY_ID = ByIdMap.continuous(
+                Target::ordinal,
+                Target.values(),
+                ByIdMap.OutOfBoundsStrategy.CLAMP
+        );
+
+        public static final StreamCodec<ByteBuf, Target> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Target::ordinal);
 
         public static Target ordinalOf(int ordinal) {
             if (ordinal == 1) {

@@ -133,7 +133,7 @@ dependencies {
     compileOnly libs.jei.common.api
     compileOnly libs.jei.neoforge.api
     // We add the full version to localRuntime, not runtimeOnly, so that we do not publish a dependency on it
-    localRuntime libs.jei.neoforge
+    //localRuntime libs.jei.neoforge
 
     implementation libs.jade
     //implementation "maven.modrinth:iRmWy6ga:neoforge-1.2.33+26.3" //pipez

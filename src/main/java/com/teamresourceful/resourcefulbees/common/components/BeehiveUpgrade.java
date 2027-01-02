@@ -6,12 +6,14 @@ import com.teamresourceful.resourcefulbees.api.tiers.BeehiveTier;
 import com.teamresourceful.resourcefulbees.common.blockentities.TieredBeehiveBlockEntity;
 import com.teamresourceful.resourcefulbees.common.lib.defaults.DefaultBeehiveTiers;
 import com.teamresourceful.resourcefullib.common.codecs.EnumCodec;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -19,18 +21,18 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.function.IntFunction;
 
 public record BeehiveUpgrade(Tier tier) {
     public static final Codec<BeehiveUpgrade> CODEC = RecordCodecBuilder.create(i -> i.group(
             Tier.CODEC.fieldOf("tier").forGetter(BeehiveUpgrade::tier)
     ).apply(i, BeehiveUpgrade::new));
 
-    public static final StreamCodec<FriendlyByteBuf, BeehiveUpgrade> STREAM_CODEC =
+    public static final StreamCodec<ByteBuf, BeehiveUpgrade> STREAM_CODEC =
             StreamCodec.composite(
                     Tier.STREAM_CODEC,
                     BeehiveUpgrade::tier,
@@ -46,8 +48,17 @@ public record BeehiveUpgrade(Tier tier) {
         T2_TO_T3(DefaultBeehiveTiers.T2_NEST, (state, level, pos) -> performUpgrade(state, level, pos, block -> getUpdateFor(block, '3'))),
         T3_TO_T4(DefaultBeehiveTiers.T3_NEST, (state, level, pos) -> performUpgrade(state, level, pos, block -> getUpdateFor(block, '4')));
 
+        private static final IntFunction<Tier> BY_ID = ByIdMap.continuous(
+                Tier::ordinal,
+                values(),
+                ByIdMap.OutOfBoundsStrategy.CLAMP
+        );
+
         private static final Codec<Tier> CODEC = EnumCodec.of(Tier.class);
-        private static final StreamCodec<FriendlyByteBuf, Tier> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Tier.class);
+        private static final StreamCodec<ByteBuf, Tier> STREAM_CODEC = ByteBufCodecs.idMapper(
+                BY_ID,
+                Tier::ordinal
+        );
 
         public final BeehiveTier from;
         public final NestUpgrader upgrader;
